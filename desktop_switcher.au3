@@ -20,6 +20,7 @@ Global Const $QUICK_ACCESS_TIMEOUT = 3000
 Global Const $DESKTOP_LIMIT_HARD = 50 ; absolute safety cap
 
 #include "includes\Config.au3"
+#include "includes\Lifecycle.au3"
 #include "includes\Logger.au3"
 #include "includes\Theme.au3"
 #include "includes\Labels.au3"
@@ -56,6 +57,8 @@ Global $__g_bShuttingDown = False
 Global $__g_bPeekWasActive = False
 Global $__g_bWasCursorActive = False
 Global $__g_oErrorHandler = ObjEvent("AutoIt.Error", "_OnAutoItError")
+; Preserve AutoIt's fatal-error code in @exitCode instead of reporting a misleading 0.
+Opt("SetExitCode", 1)
 OnAutoItExitRegister("_OnExit")
 
 ; ---- Early CLI action relay (must run before the singleton kill and before we
@@ -3659,7 +3662,7 @@ Func __WriteCrashLog($sReason, $sDetails)
     $sReport &= "--- App State ---" & @CRLF
     $sReport &= "Version: " & $APP_VERSION & @CRLF
     $sReport &= "Current Desktop: " & $iDesktop & @CRLF
-    $sReport &= "Script Line: " & @ScriptLineNumber & @CRLF
+    $sReport &= "Crash Writer Line: " & @ScriptLineNumber & @CRLF
     $sReport &= "Shutting Down: " & $__g_bShuttingDown & @CRLF
     $sReport &= "Peek Active: " & _Peek_IsActive() & @CRLF
     $sReport &= "DL Visible: " & _DL_IsVisible() & @CRLF
@@ -3672,7 +3675,7 @@ Func __WriteCrashLog($sReason, $sDetails)
 
     ; System info
     $sReport &= "--- System Info ---" & @CRLF
-    $sReport &= "AutoIt: " & @AutoItVersion & " (" & @AutoItX64 & "-bit)" & @CRLF
+    $sReport &= "AutoIt: " & @AutoItVersion & " (" & (@AutoItX64 ? "64" : "32") & "-bit)" & @CRLF
     $sReport &= "OS: " & @OSVersion & " " & @OSArch & " (Build " & @OSBuild & ")" & @CRLF
     $sReport &= "User: " & @UserName & @CRLF
     $sReport &= "PID: " & @AutoItPID & @CRLF
@@ -3839,11 +3842,23 @@ EndFunc
 ; Name:        _OnExit
 ; Description: Exit callback — writes crash report if exit was unexpected
 Func _OnExit()
+    Local $iExitMethod = @exitMethod
+
+    ; A native tray exit, user logoff, or Windows shutdown is not a crash. Keep this
+    ; path deliberately tiny and non-interactive: exit callbacks run while Windows is
+    ; tearing the session down, so dialogs, confirmation prompts, hooks, and fades can
+    ; obstruct logoff/shutdown. The animation flush is the only essential OS-state fix.
+    If Not _Lifecycle_ShouldReportCrash($__g_bShuttingDown, $iExitMethod) Then
+        $__g_bShuttingDown = True
+        __VD_FlushAnimRestore()
+        Return
+    EndIf
+
     If Not $__g_bShuttingDown Then
         ; Capture as much info as possible about why we're exiting
         Local $sDetails = "Exit Code: " & @exitCode & @CRLF
-        $sDetails &= "Exit Method: " & @exitMethod & @CRLF
-        $sDetails &= "Script Line: " & @ScriptLineNumber & @CRLF
+        $sDetails &= "Exit Method: " & $iExitMethod & @CRLF
+        $sDetails &= "Exit Handler Line: " & @ScriptLineNumber & @CRLF
         $sDetails &= "Error Code: " & @error & @CRLF
         $sDetails &= "Extended: " & @extended & @CRLF
 
@@ -3858,7 +3873,10 @@ Func _OnExit()
         ; Write crash log immediately (bypasses Logger)
         __WriteCrashLog("Unexpected Exit / Fatal Error", $sDetails)
     EndIf
-    _Shutdown()
+    ; Fatal exits must not enter the full interactive shutdown path. Restore the one
+    ; Windows setting that a mid-switch exit could otherwise leave altered; process
+    ; teardown releases the remaining handles after this callback returns.
+    __VD_FlushAnimRestore()
 EndFunc
 
 ; Name:        _Shutdown

@@ -26,7 +26,7 @@ the rest of the app is broken:
   install folder is not writable (it probes with a throwaway test file first).
 - The report bypasses the normal [logger](../guides/logging.md) entirely — the logger
   might itself be the crash source. It captures the crash reason and error details, an
-  app-state snapshot (version, current desktop, script line number, and which
+  app-state snapshot (version, current desktop, the crash-writer diagnostic line, and which
   popups/dialogs were visible), and system info (AutoIt version and bitness, OS build,
   user, PID, script path).
 - It then shows a standalone dark crash dialog (`__ShowCrashDialog`) built with a raw
@@ -37,6 +37,10 @@ the rest of the app is broken:
 
 The logger also records a best-effort `ERROR` line for the crash, but the `crash_*.log`
 is the authoritative artifact to attach when reporting a problem.
+
+The exit callback classifies native tray exit, user logoff, and Windows shutdown as expected
+lifecycle events. Those paths never create a crash report or open a dialog; they only flush a
+pending native-OSD animation restore before returning to Windows.
 
 ## Singleton enforcement
 

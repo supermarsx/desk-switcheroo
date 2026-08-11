@@ -256,8 +256,7 @@ for the crash-log format.
 
 ### Shutdown sequence
 
-A normal exit runs `_Shutdown` (also reached from the crash/exit handler), which
-tears down in this order:
+A normal in-app exit runs `_Shutdown`, which tears down in this order:
 
 1. Guards against re-entry; honors "close to tray" and the optional quit
    confirmation.
@@ -273,6 +272,11 @@ tears down in this order:
 6. **Writes `desk_switcheroo_state.ini`** (last desktop, scroll offset).
 7. Unregisters the desktop-change notification, shuts down the DLL, unloads
    fonts, flushes the log, and exits.
+
+User logoff and Windows shutdown take a deliberately minimal, non-interactive exit-callback
+path: they do not show crash or confirmation dialogs, run hooks, save sessions, or fade windows.
+They only restore a pending native-OSD animation setting before yielding to Windows. A genuine
+fatal exit writes its report and uses the same minimal restore instead of re-entering `_Shutdown`.
 
 Configuration itself is written eagerly during normal operation (with a debounce;
 see [Configuration](../configuration/index.md)), so there is no separate config

@@ -138,6 +138,10 @@ system info. Crash logs are a **separate mechanism** from the ordinary log file 
 [Stability & Mitigations](../reference/stability.md) for the crash-recovery dialog that offers
 to copy, open, restart, or close after a crash.
 
+Native tray exit, user logoff, and Windows shutdown are expected lifecycle events and do not
+produce crash logs. Diagnostic line numbers in a crash report identify the exit handler and
+crash writer themselves; they are not a stack trace or proof of the originating fault.
+
 ## Config watcher
 
 Desk Switcheroo can watch its own configuration file and hot-reload it when it changes on disk
