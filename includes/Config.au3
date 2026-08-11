@@ -20,6 +20,9 @@ Global $__g_Cfg_sLanguage          = "en-US"
 Global $__g_Cfg_bStartWithWindows  = False
 Global $__g_Cfg_bWrapNavigation    = True
 Global $__g_Cfg_bAutoCreateDesktop = False
+Global $__g_Cfg_bArrowRepeatEnabled = True
+Global $__g_Cfg_iArrowRepeatDelay   = 400
+Global $__g_Cfg_iArrowRepeatInterval = 150
 Global $__g_Cfg_iNumberPadding     = 2
 Global $__g_Cfg_sWidgetPosition    = "bottom-left"
 Global $__g_Cfg_iWidgetOffsetX     = 0
@@ -340,6 +343,9 @@ Func _Cfg_Load()
     $__g_Cfg_bStartWithWindows  = __Cfg_ReadBool($f, "General", "start_with_windows", False)
     $__g_Cfg_bWrapNavigation    = __Cfg_ReadBool($f, "General", "wrap_navigation", True)
     $__g_Cfg_bAutoCreateDesktop = __Cfg_ReadBool($f, "General", "auto_create_desktop", False)
+    $__g_Cfg_bArrowRepeatEnabled = __Cfg_ReadBool($f, "General", "arrow_repeat_enabled", True)
+    $__g_Cfg_iArrowRepeatDelay   = __Cfg_ReadInt($f, "General", "arrow_repeat_delay", 400, 100, 2000)
+    $__g_Cfg_iArrowRepeatInterval = __Cfg_ReadInt($f, "General", "arrow_repeat_interval", 150, 50, 1000)
     $__g_Cfg_iNumberPadding     = __Cfg_ReadInt($f, "General", "number_padding", 2, 1, 4)
     $__g_Cfg_sWidgetPosition    = __Cfg_ReadEnum($f, "General", "widget_position", "bottom-left", _
         "bottom-left|bottom-center|bottom-right|middle-left|middle-right|top-left|top-center|top-right|left|center|right")
@@ -645,6 +651,9 @@ Func _Cfg_Save($bForce = False)
     __Cfg_WriteBool($f, "General", "start_with_windows", $__g_Cfg_bStartWithWindows)
     __Cfg_WriteBool($f, "General", "wrap_navigation", $__g_Cfg_bWrapNavigation)
     __Cfg_WriteBool($f, "General", "auto_create_desktop", $__g_Cfg_bAutoCreateDesktop)
+    __Cfg_WriteBool($f, "General", "arrow_repeat_enabled", $__g_Cfg_bArrowRepeatEnabled)
+    IniWrite($f, "General", "arrow_repeat_delay", $__g_Cfg_iArrowRepeatDelay)
+    IniWrite($f, "General", "arrow_repeat_interval", $__g_Cfg_iArrowRepeatInterval)
     IniWrite($f, "General", "number_padding", $__g_Cfg_iNumberPadding)
     IniWrite($f, "General", "widget_position", $__g_Cfg_sWidgetPosition)
     IniWrite($f, "General", "widget_offset_x", $__g_Cfg_iWidgetOffsetX)
@@ -949,6 +958,9 @@ Func _Cfg_WriteDefaults()
     __Cfg_DefaultBool($f, "General", "start_with_windows", False)
     __Cfg_DefaultBool($f, "General", "wrap_navigation", True)
     __Cfg_DefaultBool($f, "General", "auto_create_desktop", False)
+    __Cfg_DefaultBool($f, "General", "arrow_repeat_enabled", True)
+    __Cfg_DefaultVal($f, "General", "arrow_repeat_delay", 400)
+    __Cfg_DefaultVal($f, "General", "arrow_repeat_interval", 150)
     __Cfg_DefaultVal($f, "General", "number_padding", 2)
     __Cfg_DefaultVal($f, "General", "widget_position", "bottom-left")
     __Cfg_DefaultVal($f, "General", "widget_offset_x", 0)
@@ -1222,6 +1234,15 @@ Func _Cfg_GetWrapNavigation()
 EndFunc
 Func _Cfg_GetAutoCreateDesktop()
     Return $__g_Cfg_bAutoCreateDesktop
+EndFunc
+Func _Cfg_GetArrowRepeatEnabled()
+    Return $__g_Cfg_bArrowRepeatEnabled
+EndFunc
+Func _Cfg_GetArrowRepeatDelay()
+    Return $__g_Cfg_iArrowRepeatDelay
+EndFunc
+Func _Cfg_GetArrowRepeatInterval()
+    Return $__g_Cfg_iArrowRepeatInterval
 EndFunc
 Func _Cfg_GetNumberPadding()
     Return $__g_Cfg_iNumberPadding
@@ -1817,6 +1838,19 @@ Func _Cfg_SetWrapNavigation($b)
 EndFunc
 Func _Cfg_SetAutoCreateDesktop($b)
     $__g_Cfg_bAutoCreateDesktop = $b
+EndFunc
+Func _Cfg_SetArrowRepeatEnabled($b)
+    $__g_Cfg_bArrowRepeatEnabled = $b
+EndFunc
+Func _Cfg_SetArrowRepeatDelay($i)
+    If $i < 100 Then $i = 100
+    If $i > 2000 Then $i = 2000
+    $__g_Cfg_iArrowRepeatDelay = Int($i)
+EndFunc
+Func _Cfg_SetArrowRepeatInterval($i)
+    If $i < 50 Then $i = 50
+    If $i > 1000 Then $i = 1000
+    $__g_Cfg_iArrowRepeatInterval = Int($i)
 EndFunc
 Func _Cfg_SetNumberPadding($i)
     If $i < 1 Then $i = 1

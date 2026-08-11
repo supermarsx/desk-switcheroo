@@ -69,6 +69,16 @@ Func _RunTest_VirtualDesktop()
     ; Autocreate: at the end with autocreate on, the target is the to-be-created desktop.
     _Test_AssertEqual("Regression 2026-07-03: next at last desktop with autocreate targets a new desktop", _Nav_NextTarget(5, 5, True, False), 6)
 
+    ; Regression 2026-08-11: holding either widget arrow repeats only after the
+    ; configured initial delay, then at the configured cadence. Pure timing seam.
+    _Test_AssertFalse("Arrow repeat: disabled never fires", _Nav_ArrowRepeatDue(False, True, True, False, 1000, 1000, 400, 150))
+    _Test_AssertFalse("Arrow repeat: released button cancels", _Nav_ArrowRepeatDue(True, False, True, False, 1000, 1000, 400, 150))
+    _Test_AssertFalse("Arrow repeat: cursor departure cancels", _Nav_ArrowRepeatDue(True, True, False, False, 1000, 1000, 400, 150))
+    _Test_AssertFalse("Arrow repeat: first step waits until delay", _Nav_ArrowRepeatDue(True, True, True, False, 399, 399, 400, 150))
+    _Test_AssertTrue("Arrow repeat: first step fires at delay", _Nav_ArrowRepeatDue(True, True, True, False, 400, 400, 400, 150))
+    _Test_AssertFalse("Arrow repeat: later step waits until interval", _Nav_ArrowRepeatDue(True, True, True, True, 1000, 149, 400, 150))
+    _Test_AssertTrue("Arrow repeat: later step fires at interval", _Nav_ArrowRepeatDue(True, True, True, True, 1000, 150, 400, 150))
+
     ; -- Init with bad path fails --
     Local $bBadInit = _VD_Init("C:\nonexistent_path\fake.dll")
     _Test_AssertFalse("Init with bad path returns False", $bBadInit)

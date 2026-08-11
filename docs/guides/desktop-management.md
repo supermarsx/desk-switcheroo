@@ -283,12 +283,17 @@ automatically (see the [migration note](../configuration/ini-reference.md#slides
 
 ## Navigation options
 
-Two `[General]` options change how switching behaves at the ends of your desktop range:
+The `[General]` navigation options control boundaries and press-and-hold behavior:
 
 - **`wrap_navigation`** (default on) — moving past the last desktop wraps to the first, and
   vice versa (`_Nav_NextTarget` / `_Nav_PrevTarget`).
 - **`auto_create_desktop`** (default off) — pressing "next" while on the last desktop creates
   a new desktop and switches to it instead of wrapping or stopping.
+- **`arrow_repeat_enabled`** (default on) — holding either arrow on the taskbar widget keeps
+  switching until the mouse button is released or the pointer leaves that arrow.
+- **`arrow_repeat_delay`** (default 400 ms) — how long the arrow must be held before the first
+  repeated switch.
+- **`arrow_repeat_interval`** (default 150 ms) — the cadence of later repeated switches.
 
 ## Related pages
 

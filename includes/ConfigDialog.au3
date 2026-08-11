@@ -43,6 +43,7 @@ Global $__g_CD_idScrollUp = 0, $__g_CD_idScrollDn = 0
 
 ; -- Tab 1: General --
 Global $__g_CD_idChkStartWin, $__g_CD_idChkWrapNav, $__g_CD_idChkAutoCreate
+Global $__g_CD_idChkArrowRepeat, $__g_CD_idInpArrowRepeatDelay, $__g_CD_idInpArrowRepeatInterval
 Global $__g_CD_idInpPadding, $__g_CD_idInpOffsetX
 Global $__g_CD_idInpOffsetY, $__g_CD_idInpWidgetWidth, $__g_CD_idInpWidgetHeight, $__g_CD_idInpColorBarH
 Global $__g_CD_idCmbColorBarAnim, $__g_CD_idInpColorBarAnimDur
@@ -1134,6 +1135,42 @@ Func __CD_BuildTabGeneral()
     $__g_CD_idChkAutoCreate = __CD_CreateCheckbox(_i18n("Settings.General.chk_auto_create", "Auto-create desktop past end"), $iX, $iY, 300, $t)
     _Theme_SetTooltip($__g_CD_idChkAutoCreate, _i18n("Settings.General.tip_auto_create", "Right arrow on last desktop creates a new one"))
     __CD_RegGenSub(2, $__g_CD_idChkAutoCreate)
+    $iY += 26
+    $__g_CD_idChkArrowRepeat = __CD_CreateCheckbox(_i18n("Settings.General.chk_arrow_repeat", "Hold arrows to keep switching"), $iX, $iY, 300, $t)
+    _Theme_SetTooltip($__g_CD_idChkArrowRepeat, _i18n("Settings.General.tip_arrow_repeat", "Keep changing desktops while either widget arrow is held down"))
+    __CD_RegGenSub(2, $__g_CD_idChkArrowRepeat)
+    $iY += 34
+
+    $idLbl = GUICtrlCreateLabel(_i18n("Settings.General.lbl_arrow_repeat_delay", "Hold delay (ms):"), $iX + 20, $iY + 2, 165, 18)
+    GUICtrlSetFont($idLbl, 8, 400, 0, $THEME_FONT_MAIN)
+    GUICtrlSetColor($idLbl, $THEME_FG_DIM)
+    GUICtrlSetBkColor($idLbl, $GUI_BKCOLOR_TRANSPARENT)
+    __CD_RegCtrl($t, $idLbl)
+    __CD_RegGenSub(2, $idLbl)
+    $__g_CD_idInpArrowRepeatDelay = GUICtrlCreateInput("", $iX + 190, $iY, 70, 22, $ES_NUMBER)
+    GUICtrlSetFont($__g_CD_idInpArrowRepeatDelay, 9, 400, 0, $THEME_FONT_MAIN)
+    GUICtrlSetColor($__g_CD_idInpArrowRepeatDelay, $THEME_FG_TEXT)
+    GUICtrlSetBkColor($__g_CD_idInpArrowRepeatDelay, $THEME_BG_INPUT)
+    _Theme_FlattenInput($__g_CD_idInpArrowRepeatDelay)
+    __CD_RegCtrl($t, $__g_CD_idInpArrowRepeatDelay)
+    __CD_RegGenSub(2, $__g_CD_idInpArrowRepeatDelay)
+    _Theme_SetTooltip($__g_CD_idInpArrowRepeatDelay, _i18n("Settings.Behavior.tip_ms_hint", "Time in milliseconds (1000ms = 1 second)"))
+    $iY += 34
+
+    $idLbl = GUICtrlCreateLabel(_i18n("Settings.General.lbl_arrow_repeat_interval", "Repeat every (ms):"), $iX + 20, $iY + 2, 165, 18)
+    GUICtrlSetFont($idLbl, 8, 400, 0, $THEME_FONT_MAIN)
+    GUICtrlSetColor($idLbl, $THEME_FG_DIM)
+    GUICtrlSetBkColor($idLbl, $GUI_BKCOLOR_TRANSPARENT)
+    __CD_RegCtrl($t, $idLbl)
+    __CD_RegGenSub(2, $idLbl)
+    $__g_CD_idInpArrowRepeatInterval = GUICtrlCreateInput("", $iX + 190, $iY, 70, 22, $ES_NUMBER)
+    GUICtrlSetFont($__g_CD_idInpArrowRepeatInterval, 9, 400, 0, $THEME_FONT_MAIN)
+    GUICtrlSetColor($__g_CD_idInpArrowRepeatInterval, $THEME_FG_TEXT)
+    GUICtrlSetBkColor($__g_CD_idInpArrowRepeatInterval, $THEME_BG_INPUT)
+    _Theme_FlattenInput($__g_CD_idInpArrowRepeatInterval)
+    __CD_RegCtrl($t, $__g_CD_idInpArrowRepeatInterval)
+    __CD_RegGenSub(2, $__g_CD_idInpArrowRepeatInterval)
+    _Theme_SetTooltip($__g_CD_idInpArrowRepeatInterval, _i18n("Settings.Behavior.tip_ms_hint", "Time in milliseconds (1000ms = 1 second)"))
     $iY += 34
 
     $idLbl = GUICtrlCreateLabel(_i18n("Settings.General.lbl_padding", "Number padding (1-4):"), $iX, $iY + 2, 165, 18)
@@ -3991,6 +4028,7 @@ Func __CD_PopulateControls()
     __CD_SetCheckState($__g_CD_idChkStartWin, _Cfg_GetStartWithWindows())
     __CD_SetCheckState($__g_CD_idChkWrapNav, _Cfg_GetWrapNavigation())
     __CD_SetCheckState($__g_CD_idChkAutoCreate, _Cfg_GetAutoCreateDesktop())
+    __CD_PopulateArrowRepeatControls()
     GUICtrlSetData($__g_CD_idInpPadding, _Cfg_GetNumberPadding())
     GUICtrlSetData($__g_CD_idLblPosition, __CD_LocalizeOptionValue("Options.widget_position", _Cfg_GetWidgetPosition()))
     ; Populate language dropdown with all available locales
@@ -4293,6 +4331,14 @@ Func __CD_PopulateControls()
     __CD_SetCheckState($__g_CD_idChkTrayNotifySwitch, _Cfg_GetTrayNotifySwitch())
     GUICtrlSetData($__g_CD_idInpTrayBalloonDur, _Cfg_GetTrayBalloonDuration())
     __CD_SetCheckState($__g_CD_idChkTrayCloseToTray, _Cfg_GetTrayCloseToTray())
+EndFunc
+
+; Kept as a focused seam so the repeat settings can be regression-tested without
+; constructing every settings tab (the full dialog always creates these controls).
+Func __CD_PopulateArrowRepeatControls()
+    __CD_SetCheckState($__g_CD_idChkArrowRepeat, _Cfg_GetArrowRepeatEnabled())
+    GUICtrlSetData($__g_CD_idInpArrowRepeatDelay, _Cfg_GetArrowRepeatDelay())
+    GUICtrlSetData($__g_CD_idInpArrowRepeatInterval, _Cfg_GetArrowRepeatInterval())
 EndFunc
 
 ; =============================================
@@ -5103,6 +5149,7 @@ Func __CD_ApplyChanges()
     _Cfg_SetStartWithWindows(__CD_GetCheckState($__g_CD_idChkStartWin))
     _Cfg_SetWrapNavigation(__CD_GetCheckState($__g_CD_idChkWrapNav))
     _Cfg_SetAutoCreateDesktop(__CD_GetCheckState($__g_CD_idChkAutoCreate))
+    __CD_ApplyArrowRepeatControls()
     Local $s = GUICtrlRead($__g_CD_idInpPadding)
     If StringIsInt($s) Then _Cfg_SetNumberPadding(Int($s))
     _Cfg_SetWidgetPosition(__CD_DelocalizeOptionValue("Options.widget_position", $CD_OPT_WIDGET_POS, GUICtrlRead($__g_CD_idLblPosition)))
@@ -5491,6 +5538,14 @@ Func __CD_ApplyChanges()
     If Not @error Then
         _Theme_Toast($sToastMsg, $aPos[0], $aPos[1] + $aPos[3] + 4, 2000, $iToastIcon)
     EndIf
+EndFunc
+
+Func __CD_ApplyArrowRepeatControls()
+    _Cfg_SetArrowRepeatEnabled(__CD_GetCheckState($__g_CD_idChkArrowRepeat))
+    Local $s = GUICtrlRead($__g_CD_idInpArrowRepeatDelay)
+    If StringIsInt($s) Then _Cfg_SetArrowRepeatDelay(Int($s))
+    $s = GUICtrlRead($__g_CD_idInpArrowRepeatInterval)
+    If StringIsInt($s) Then _Cfg_SetArrowRepeatInterval(Int($s))
 EndFunc
 
 ; Name:        __CD_UpdateColorPreviews

@@ -308,6 +308,12 @@ Global $bNamesChanged = False
 Global $__g_bPendingRefresh = False
 Global $__g_hPendingRefreshTimer = 0
 Global Const $NAV_SETTLE_MS = 50
+; Widget arrow press-and-hold state. The SS_NOTIFY labels deliver the ordinary first
+; step through GUIGetMsg; raw LMB polling below only owns the delayed repeat steps.
+Global $__g_iArrowHoldDirection = 0 ; -1 = previous, +1 = next, 0 = idle
+Global $__g_hArrowHoldTimer = 0
+Global $__g_hArrowRepeatTimer = 0
+Global $__g_bArrowHasRepeated = False
 Global $__g_iLastCursorX = -1, $__g_iLastCursorY = -1
 Global $__g_hFgTrackTimer = 0
 Global $__g_iLastScreenW = @DesktopWidth, $__g_iLastScreenH = @DesktopHeight
@@ -610,28 +616,16 @@ EndFunc
 Func _ProcessGUIEvents($msg, $hFrom)
     ; Main GUI events
     If $hFrom = $gui Then
-        ; Any click on the widget body/arrows breaks an active slideshow (if configured).
-        If $msg = $lblLeft Or $msg = $lblRight Or $msg = $lblNum Or $msg = $lblName Then _Slideshow_Break("widget_click")
+        ; Clicking the widget body breaks an active slideshow (arrow navigation does
+        ; the same inside __WidgetArrowNavigate, including repeated hold steps).
+        If $msg = $lblNum Or $msg = $lblName Then _Slideshow_Break("widget_click")
         Switch $msg
             Case $GUI_EVENT_CLOSE
                 _Shutdown()
             Case $lblLeft
-                _Log_Debug("Click: left arrow (prev desktop)")
-                Local $iCount = _VD_GetCount()
-                Local $iTargetL = _Nav_PrevTarget($iDesktop, $iCount, _Cfg_GetWrapNavigation())
-                If $iTargetL <> $iDesktop Then _NavigateTo($iTargetL)
+                __WidgetArrowNavigate(-1)
             Case $lblRight
-                _Log_Debug("Click: right arrow (next desktop)")
-                Local $iCount2 = _VD_GetCount()
-                Local $bAutoCreateR = _Cfg_GetAutoCreateDesktop()
-                Local $iTargetR = _Nav_NextTarget($iDesktop, $iCount2, $bAutoCreateR, _Cfg_GetWrapNavigation())
-                If $iTargetR <> $iDesktop Then
-                    If $iDesktop >= $iCount2 And $bAutoCreateR Then
-                        If _DoCreateDesktop() > 0 Then _NavigateTo($iTargetR)
-                    Else
-                        _NavigateTo($iTargetR)
-                    EndIf
-                EndIf
+                __WidgetArrowNavigate(1)
             Case $lblNum, $lblName
                 If _Cfg_GetQuickAccessEnabled() And $msg = $lblNum And $__g_iClickCount >= 2 Then
                     _Log_Debug("Click: quick-access mode activated")
@@ -1153,6 +1147,10 @@ Func _ProcessMouseInput()
         EndIf
         $__g_hClickTimer = TimerInit()
 
+        ; The SS_NOTIFY arrow label already dispatched the immediate first step via
+        ; GUIGetMsg earlier in this frame. Arm only the non-blocking hold repeats.
+        __WidgetArrowRepeatBegin()
+
         ; Triple-click to edit: takes priority over drag
         If $__g_iClickCount >= 3 And _DL_IsVisible() And _Theme_IsCursorOverWindow(_DL_GetGUI()) Then
             Local $iTripleRow = _DL_GetItemAtPos()
@@ -1176,6 +1174,10 @@ Func _ProcessMouseInput()
             EndIf
         EndIf
     EndIf
+
+    ; Repeats are main-loop driven: no Sleep and no blocking mouse loop. Leaving the
+    ; originating arrow or releasing LMB cancels immediately.
+    __WidgetArrowRepeatTick($bLeftDown)
 
     If $bLeftDown And _DL_IsDragging() Then
         _DL_DragMouseMove()
@@ -1669,6 +1671,92 @@ EndFunc
 Func _RequestDeferredRefresh()
     $__g_bPendingRefresh = True
     $__g_hPendingRefreshTimer = TimerInit()
+EndFunc
+
+; Name:        __WidgetArrowNavigate
+; Description: Shared widget-arrow step used by ordinary clicks and hold repeats.
+; Parameters:  $iDirection - -1 for previous, +1 for next
+;              $bRepeat    - True when invoked by press-and-hold repetition
+Func __WidgetArrowNavigate($iDirection, $bRepeat = False)
+    _Slideshow_Break("widget_click")
+    Local $sKind = ($bRepeat ? "Hold" : "Click")
+    Local $iCount = _VD_GetCount()
+    Local $iTarget
+
+    If $iDirection < 0 Then
+        _Log_Debug($sKind & ": left arrow (prev desktop)")
+        $iTarget = _Nav_PrevTarget($iDesktop, $iCount, _Cfg_GetWrapNavigation())
+        If $iTarget <> $iDesktop Then _NavigateTo($iTarget)
+        Return
+    EndIf
+
+    _Log_Debug($sKind & ": right arrow (next desktop)")
+    Local $bAutoCreate = _Cfg_GetAutoCreateDesktop()
+    $iTarget = _Nav_NextTarget($iDesktop, $iCount, $bAutoCreate, _Cfg_GetWrapNavigation())
+    If $iTarget = $iDesktop Then Return
+    If $iDesktop >= $iCount And $bAutoCreate Then
+        If _DoCreateDesktop() <= 0 Then Return
+    EndIf
+    _NavigateTo($iTarget)
+EndFunc
+
+; Name:        __WidgetArrowRepeatBegin
+; Description: Arms a hold gesture when LMB was just pressed over a widget arrow.
+Func __WidgetArrowRepeatBegin()
+    __WidgetArrowRepeatReset()
+    If Not _Cfg_GetArrowRepeatEnabled() Then Return
+
+    Local $aCursor = GUIGetCursorInfo($gui)
+    If @error Then Return
+    If $aCursor[4] = $lblLeft Then
+        $__g_iArrowHoldDirection = -1
+    ElseIf $aCursor[4] = $lblRight Then
+        $__g_iArrowHoldDirection = 1
+    Else
+        Return
+    EndIf
+
+    $__g_hArrowHoldTimer = TimerInit()
+    $__g_hArrowRepeatTimer = TimerInit()
+EndFunc
+
+; Name:        __WidgetArrowRepeatTick
+; Description: Fires due repeat steps and cancels on release, leave, or disable.
+Func __WidgetArrowRepeatTick($bLeftDown)
+    If $__g_iArrowHoldDirection = 0 Then Return
+    If Not $bLeftDown Or Not _Cfg_GetArrowRepeatEnabled() Then
+        __WidgetArrowRepeatReset()
+        Return
+    EndIf
+
+    Local $aCursor = GUIGetCursorInfo($gui)
+    If @error Then
+        __WidgetArrowRepeatReset()
+        Return
+    EndIf
+    Local $idExpected = ($__g_iArrowHoldDirection < 0 ? $lblLeft : $lblRight)
+    Local $bOverArrow = ($aCursor[4] = $idExpected)
+    If Not $bOverArrow Then
+        __WidgetArrowRepeatReset()
+        Return
+    EndIf
+
+    If _Nav_ArrowRepeatDue(True, $bLeftDown, $bOverArrow, $__g_bArrowHasRepeated, _
+            TimerDiff($__g_hArrowHoldTimer), TimerDiff($__g_hArrowRepeatTimer), _
+            _Cfg_GetArrowRepeatDelay(), _Cfg_GetArrowRepeatInterval()) Then
+        __WidgetArrowNavigate($__g_iArrowHoldDirection, True)
+        $__g_bArrowHasRepeated = True
+        ; Re-arm even when navigation hit a no-move boundary, otherwise the 5ms active
+        ; loop would hammer target calculation and auto-create limits continuously.
+        $__g_hArrowRepeatTimer = TimerInit()
+    EndIf
+EndFunc
+
+Func __WidgetArrowRepeatReset()
+    $__g_iArrowHoldDirection = 0
+    $__g_hArrowHoldTimer = 0
+    $__g_hArrowRepeatTimer = 0
+    $__g_bArrowHasRepeated = False
 EndFunc
 
 ; Name:        _NavigateTo

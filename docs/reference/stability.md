@@ -146,8 +146,8 @@ re-asserts its position when the shell returns.
 
 ### Rapid desktop-switch handling
 
-Fast relative navigation (holding next/prev, or frantic arrow clicks) used to lose
-inputs. The chain of fixes is worth stating honestly:
+Fast relative navigation, including frantic arrow clicks, used to lose inputs. The chain
+of fixes is worth stating honestly:
 
 - The original code did `_VD_GoTo` then a **blocking** `Sleep(50)` + `_RefreshIndex()`
   after every switch, which froze input during the settle.
@@ -163,6 +163,10 @@ inputs. The chain of fixes is worth stating honestly:
   event-driven `_WM_DESKTOPCHANGE` notification corrects `$iDesktop` to OS ground truth,
   so a denied, failed, or externally-driven switch can never leave the index permanently
   drifted (the pure reconciler is `_Nav_Reconcile` in `includes/VirtualDesktop.au3`).
+- Widget arrows now also have a main-loop-driven hold state: the normal label click performs
+  the first step, then `_Nav_ArrowRepeatDue` gates later steps using the configurable hold delay
+  and interval. Releasing the mouse or leaving the originating arrow cancels the gesture without
+  a blocking loop.
 
 What remains is the inherent Windows compositor switch cost (measured around a 55 ms
 floor per switch), which no application can remove; at any human-plausible cadence every

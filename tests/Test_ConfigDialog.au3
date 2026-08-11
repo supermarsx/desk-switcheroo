@@ -679,6 +679,25 @@ Func _RunTest_ConfigDialog()
     __CD_BuildTabGeneral()
     __CD_BuildTabBehavior()
     _Test_AssertTrue("Move-here-click checkbox created", $__g_CD_idChkMoveHereClick <> 0)
+    _Test_AssertTrue("Arrow-repeat checkbox created", $__g_CD_idChkArrowRepeat <> 0)
+    _Test_AssertTrue("Arrow-repeat delay input created", $__g_CD_idInpArrowRepeatDelay <> 0)
+    _Test_AssertTrue("Arrow-repeat interval input created", $__g_CD_idInpArrowRepeatInterval <> 0)
+
+    ; Arrow-repeat settings populate and apply through the real General > Desktop controls.
+    _Cfg_SetArrowRepeatEnabled(True)
+    _Cfg_SetArrowRepeatDelay(480)
+    _Cfg_SetArrowRepeatInterval(175)
+    __CD_PopulateArrowRepeatControls()
+    _Test_AssertTrue("Populate: arrow repeat enabled", __CD_GetCheckState($__g_CD_idChkArrowRepeat))
+    _Test_AssertEqual("Populate: arrow repeat delay", GUICtrlRead($__g_CD_idInpArrowRepeatDelay), "480")
+    _Test_AssertEqual("Populate: arrow repeat interval", GUICtrlRead($__g_CD_idInpArrowRepeatInterval), "175")
+    __CD_SetCheckState($__g_CD_idChkArrowRepeat, False)
+    GUICtrlSetData($__g_CD_idInpArrowRepeatDelay, "600")
+    GUICtrlSetData($__g_CD_idInpArrowRepeatInterval, "220")
+    __CD_ApplyArrowRepeatControls()
+    _Test_AssertFalse("Apply: arrow repeat disabled", _Cfg_GetArrowRepeatEnabled())
+    _Test_AssertEqual("Apply: arrow repeat delay", _Cfg_GetArrowRepeatDelay(), 600)
+    _Test_AssertEqual("Apply: arrow repeat interval", _Cfg_GetArrowRepeatInterval(), 220)
 
     ; Default is OFF -> populate leaves it unchecked.
     _Cfg_SetMoveHereClickEnabled(False)
@@ -699,6 +718,7 @@ Func _RunTest_ConfigDialog()
     ; The new row is tooltip-indexed and thus discoverable via settings search.
     __CD_BuildSearchIndex()
     _Test_AssertTrue("Search: 'move here' finds the new row", __CD_SearchMatch("move here") >= 1)
+    _Test_AssertTrue("Search: 'hold arrows' finds arrow repeat", __CD_SearchMatch("hold arrows") >= 1)
 
     GUIDelete($hGuiMh)
     $__g_CD_hGUI = 0

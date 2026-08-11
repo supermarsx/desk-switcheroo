@@ -36,7 +36,7 @@ Each section is a `[Section]` header in the INI. Columns:
 
 Types, defaults, and ranges are all taken from `includes/Config.au3`. The **Settings UI** column
 was verified against `includes/ConfigDialog.au3` by checking, for each key, whether the dialog's
-apply path calls that key's setter — 205 of the keys below are wired to a control; the ones marked
+apply path calls that key's setter — 208 of the keys below are wired to a control; the ones marked
 `INI-only` are not.
 
 ## `[General]`
@@ -49,6 +49,9 @@ Widget placement, startup, and top-level behavior toggles. Editable on the **Gen
 | `start_with_windows` | bool | `false` | | Yes (General) | Adds/removes the Windows startup registry entry. |
 | `wrap_navigation` | bool | `true` | | Yes (General) | Going past the last desktop wraps to the first (and vice versa). |
 | `auto_create_desktop` | bool | `false` | | Yes (General) | Next on the last desktop creates a new one instead of stopping. |
+| `arrow_repeat_enabled` | bool | `true` | | Yes (General) | Holding either widget arrow keeps switching desktops. |
+| `arrow_repeat_delay` | int | `400` | 100–2000 | Yes (General) | Milliseconds to hold an arrow before repetition begins. |
+| `arrow_repeat_interval` | int | `150` | 50–1000 | Yes (General) | Milliseconds between repeated switches while the arrow remains held. |
 | `number_padding` | int | `2` | 1–4 | Yes (General) | Zero-pads the desktop number on the widget (e.g. `01`). |
 | `widget_position` | enum | `bottom-left` | see below | Yes (General) | Screen anchor for the widget. |
 | `widget_offset_x` | int | `0` | -9999–9999 | Yes (General) | Fine-tune horizontal position, in pixels. |

@@ -230,6 +230,23 @@ Func _Nav_PrevTarget($iCur, $iCount, $bWrap)
     Return $iCur
 EndFunc
 
+; Name:        _Nav_ArrowRepeatDue
+; Description: Pure timing decision for widget-arrow press-and-hold repetition.
+; Parameters:  $bEnabled      - feature setting
+;              $bButtonDown   - left mouse button is still held
+;              $bOverArrow    - cursor remains over the arrow that armed the hold
+;              $bHasRepeated  - at least one repeat has already fired
+;              $iHeldMs       - elapsed time since the arrow press
+;              $iSinceLastMs  - elapsed time since the last repeated step
+;              $iDelayMs      - delay before the first repeated step
+;              $iIntervalMs   - delay between later repeated steps
+; Return:      True when one repeated navigation step should fire now
+Func _Nav_ArrowRepeatDue($bEnabled, $bButtonDown, $bOverArrow, $bHasRepeated, $iHeldMs, $iSinceLastMs, $iDelayMs, $iIntervalMs)
+    If Not $bEnabled Or Not $bButtonDown Or Not $bOverArrow Then Return False
+    If Not $bHasRepeated Then Return $iHeldMs >= $iDelayMs
+    Return $iSinceLastMs >= $iIntervalMs
+EndFunc
+
 ; Name:        _Nav_Reconcile
 ; Description: Fold an OS ground-truth reading back onto the optimistic index.
 ;              PURE. Ground truth always wins, so a denied/failed/external switch
