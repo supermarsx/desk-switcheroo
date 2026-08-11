@@ -167,6 +167,9 @@ of fixes is worth stating honestly:
   the first step, then `_Nav_ArrowRepeatDue` gates later steps using the configurable hold delay
   and interval. Releasing the mouse or leaving the originating arrow cancels the gesture without
   a blocking loop.
+- The arrow labels subclass the native `STATIC` procedure so Windows double-clicks are forwarded
+  as ordinary clicks. This preserves rapid switching without Windows copying the visible arrow
+  glyph into the clipboard.
 
 What remains is the inherent Windows compositor switch cost (measured around a 55 ms
 floor per switch), which no application can remove; at any human-plausible cadence every

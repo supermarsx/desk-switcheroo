@@ -21,6 +21,7 @@ Global Const $DESKTOP_LIMIT_HARD = 50 ; absolute safety cap
 
 #include "includes\Config.au3"
 #include "includes\Lifecycle.au3"
+#include "includes\WidgetArrow.au3"
 #include "includes\Logger.au3"
 #include "includes\Theme.au3"
 #include "includes\Labels.au3"
@@ -415,6 +416,8 @@ GUICtrlSetFont($lblRight, 9, 400, 0, $THEME_FONT_SYMBOL)
 GUICtrlSetColor($lblRight, $THEME_FG_NORMAL)
 GUICtrlSetBkColor($lblRight, $GUI_BKCOLOR_TRANSPARENT)
 GUICtrlSetCursor($lblRight, 0)
+If Not _WidgetArrow_NoCopyInstall($lblLeft, $lblRight) Then _
+    _Log_Warn("Widget arrow clipboard guard failed to install")
 
 ; Color bar — thin accent at bottom showing the current desktop's color
 Local $iBarH = _Cfg_GetWidgetColorBarHeight()
@@ -4045,6 +4048,7 @@ Func _Shutdown()
     _Theme_UnloadFonts()
     _Log_Info("Shutdown complete — exiting gracefully")
     _Log_Shutdown()
+    _WidgetArrow_NoCopyRemove()
     Exit
 EndFunc
 

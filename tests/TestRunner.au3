@@ -30,6 +30,7 @@ EndFunc
 ; ---- Include modules under test ----
 #include "..\includes\Config.au3"
 #include "..\includes\Lifecycle.au3"
+#include "..\includes\WidgetArrow.au3"
 #include "..\includes\Theme.au3"
 #include "..\includes\Labels.au3"
 #include "..\includes\VirtualDesktop.au3"
@@ -56,6 +57,7 @@ EndFunc
 ; ---- Include test files ----
 #include "Test_Theme.au3"
 #include "Test_Lifecycle.au3"
+#include "Test_WidgetArrow.au3"
 #include "Test_Labels.au3"
 #include "Test_VirtualDesktop.au3"
 #include "Test_Peek.au3"
@@ -89,6 +91,7 @@ _i18n_Init("en-US")
 ; ---- Run all test suites ----
 _RunTest_Config()
 _RunTest_Lifecycle()
+_RunTest_WidgetArrow()
 _RunTest_Theme()
 _RunTest_Labels()
 _RunTest_VirtualDesktop()
