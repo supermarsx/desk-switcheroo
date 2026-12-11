@@ -88,25 +88,51 @@ MSI_INSTALL = r"""
 $msi = Join-Path ([IO.Path]::GetTempPath()) ("mariana-" + [Guid]::NewGuid().ToString("N") + ".msi")
 try {
     Get-ChocolateyWebFile -PackageName $packageId -FileFullPath $msi -Url $asset.Url -Checksum $asset.Sha -ChecksumType 'sha256' | Out-Null
-    # Read the exact ProductCode from the verified MSI before invoking it.
-    $installer = $database = $view = $row = $null
-    try {
-        $installer = New-Object -ComObject WindowsInstaller.Installer
-        $database = $installer.GetType().InvokeMember('OpenDatabase', 'InvokeMethod', $null, $installer, @($msi, 0))
-        $query = "SELECT Value FROM Property WHERE Property = 'ProductCode'"
-        $view = $database.GetType().InvokeMember('OpenView', 'InvokeMethod', $null, $database, @($query))
-        [void]$view.GetType().InvokeMember('Execute', 'InvokeMethod', $null, $view, $null)
-        $row = $view.GetType().InvokeMember('Fetch', 'InvokeMethod', $null, $view, $null)
-        if ($null -eq $row) { throw 'MSI ProductCode is missing.' }
-        $productCode = $row.GetType().InvokeMember('StringData', 'GetProperty', $null, $row, @(1))
-        if ($productCode -notmatch '^\{[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\}$') {
-            throw 'Invalid MSI ProductCode.'
+    # Use the Unicode Windows Installer API rather than PowerShell COM binding.
+    if (-not ('MarianaFeedMsiReader' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+using System.Text;
+public static class MarianaFeedMsiReader {
+    [DllImport("msi.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern uint MsiOpenDatabaseW(string path, IntPtr persist, out uint db);
+    [DllImport("msi.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern uint MsiDatabaseOpenViewW(uint db, string query, out uint view);
+    [DllImport("msi.dll", ExactSpelling = true)]
+    private static extern uint MsiViewExecute(uint view, uint record);
+    [DllImport("msi.dll", ExactSpelling = true)]
+    private static extern uint MsiViewFetch(uint view, out uint record);
+    [DllImport("msi.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    private static extern uint MsiRecordGetStringW(uint record, uint field, StringBuilder value, ref uint length);
+    [DllImport("msi.dll", ExactSpelling = true)]
+    private static extern uint MsiCloseHandle(uint handle);
+    private static void Check(uint status, string action) {
+        if (status != 0) throw new InvalidOperationException(action + " failed: " + status);
+    }
+    public static string ReadProductCode(string path) {
+        uint db = 0, view = 0, record = 0;
+        try {
+            Check(MsiOpenDatabaseW(path, IntPtr.Zero, out db), "MsiOpenDatabase");
+            Check(MsiDatabaseOpenViewW(db, "SELECT `Value` FROM `Property` WHERE `Property` = 'ProductCode'", out view), "MsiDatabaseOpenView");
+            Check(MsiViewExecute(view, 0), "MsiViewExecute");
+            Check(MsiViewFetch(view, out record), "MsiViewFetch");
+            var value = new StringBuilder(39);
+            uint length = (uint)value.Capacity;
+            Check(MsiRecordGetStringW(record, 1, value, ref length), "MsiRecordGetString");
+            return value.ToString();
+        } finally {
+            if (record != 0) MsiCloseHandle(record);
+            if (view != 0) MsiCloseHandle(view);
+            if (db != 0) MsiCloseHandle(db);
         }
-        [void]$view.GetType().InvokeMember('Close', 'InvokeMethod', $null, $view, $null)
-    } finally {
-        foreach ($object in @($row, $view, $database, $installer)) {
-            if ($null -ne $object) { [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($object) }
-        }
+    }
+}
+'@
+    }
+    $productCode = [MarianaFeedMsiReader]::ReadProductCode($msi)
+    if ($productCode -notmatch '^\{[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\}$') {
+        throw 'Invalid MSI ProductCode.'
     }
     Install-ChocolateyInstallPackage -PackageName $packageId -FileType 'msi' -File $msi -SilentArgs '/qn /norestart' -ValidExitCodes @(0,1641,3010)
     Set-Content -LiteralPath (Join-Path $tools 'installed-msi-product-code.txt') -Value $productCode -Encoding ASCII

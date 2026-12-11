@@ -39,6 +39,10 @@ jobs:
           $site = 'https://supermarsx.github.io/desk-switcheroo/'
           $url = "${site}package-feed/chocolatey/index.json"
           $found = @()
+          $relativePackage = "chocolatey/flat/mariana.deskswitcheroo/$($catalog.packages[0].version)/mariana.deskswitcheroo.$($catalog.packages[0].version).nupkg"
+          $expectedHash = (Get-FileHash -LiteralPath "docs/package-feed/$relativePackage").Hash
+          $download = Join-Path $env:RUNNER_TEMP 'published-desk-switcheroo.nupkg'
+          $packageMatches = $false
           # The existing branch-source Pages deployment may complete after this check starts.
           foreach ($n in 1..18) {
             try {
@@ -46,13 +50,16 @@ jobs:
               if ($docs.Content -notmatch 'Desk Switcheroo') { throw 'Existing project docs are unavailable.' }
               $found = choco search mariana.deskswitcheroo --exact --source="$url" --limit-output 2>&1
               if ($LASTEXITCODE -eq 0 -and $expected -in $found) {
-                Write-Host "Verified published Chocolatey package $expected"
+                Invoke-WebRequest "${site}package-feed/$relativePackage" -OutFile $download -TimeoutSec 10
+                $packageMatches = (Get-FileHash -LiteralPath $download).Hash -eq $expectedHash
+                if (-not $packageMatches) { throw 'Waiting for the exact package bytes from this commit.' }
+                Write-Host "Verified published Chocolatey package $expected and its SHA-256"
                 break
               }
             } catch { Write-Host "Waiting for Pages: $_" }
             Start-Sleep -Seconds 15
           }
-          if ($expected -notin $found) { throw "Published Chocolatey search did not return $expected" }
+          if ($expected -notin $found -or -not $packageMatches) { throw "Published Chocolatey feed did not serve $expected from this commit." }
       - name: Install and remove the released MSI with Chocolatey
         shell: pwsh
         run: |
