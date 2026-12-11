@@ -141,7 +141,7 @@ jobs:
           path: build/
 
   release:
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && !contains(github.event.head_commit.message, '[skip release]')
     runs-on: windows-2025-vs2026
     needs: build
     permissions:

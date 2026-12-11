@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>mariana.deskswitcheroo</id>
+    <version>26.0.27</version>
+    <title>Desk Switcheroo</title>
+    <authors>supermarsx</authors>
+    <description>A lightweight Windows virtual desktop switcher widget.</description>
+    <projectUrl>https://github.com/supermarsx/desk-switcheroo</projectUrl>
+    <licenseUrl>https://github.com/supermarsx/desk-switcheroo/blob/main/license.md</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>

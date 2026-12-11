@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desk Switcheroo Windows packages</title>
+<style>body{font:1rem/1.6 system-ui;max-width:48rem;margin:auto;padding:2rem;color:#172135;background:#f8fafc}a{color:#1149a5}pre{overflow:auto;padding:1rem;background:#edf2f7}</style>
+<h1>Desk Switcheroo Windows packages</h1>
+<p>Release <a href="https://github.com/supermarsx/desk-switcheroo/releases/tag/v26.27">26.0.27</a>. The x64 MSI installs for the Windows user running the command, not the whole machine.</p>
+<h2>Chocolatey 2.x</h2><pre>choco install mariana.deskswitcheroo --source="https://supermarsx.github.io/desk-switcheroo/package-feed/chocolatey/index.json"</pre>
+<p>Run from the intended Windows account. Do not deploy this per-user package as SYSTEM.</p>
+<h2>WinGet local manifest</h2>
+<p><a href="winget.yaml">Download winget.yaml</a> and, if you permit local manifests, run <code>winget install --manifest winget.yaml --scope user</code>. Local manifests must be enabled in WinGet settings. This static site is not a WinGet REST source.</p>
+<p><a href="catalog.json">Release catalog</a> · <a href="../">Desk Switcheroo docs</a></p></html>

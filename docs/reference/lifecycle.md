@@ -82,6 +82,8 @@ install in `%LOCALAPPDATA%\DeskSwitcheroo`, move it aside before switching to MS
 
 ### Chocolatey / Scoop / WinGet
 
+The project's [keyless package feed](https://supermarsx.github.io/desk-switcheroo/package-feed/) serves a Chocolatey 2.x source and a WinGet local manifest using the release's x64 MSI. The project feed does not publish to the Chocolatey community or Microsoft WinGet catalogs. Run it from the intended Windows account, not as SYSTEM.
+
 The repository carries package manifests under `packaging/`. Each is present in
 the repo as a manifest; treat these as manifest definitions rather than a
 confirmation that the package is live in the corresponding public feed. All three

@@ -1,0 +1,17 @@
+{
+  "resources": [
+    {
+      "@id": "https://supermarsx.github.io/desk-switcheroo/package-feed/chocolatey/flat/",
+      "@type": "PackageBaseAddress/3.0.0"
+    },
+    {
+      "@id": "https://supermarsx.github.io/desk-switcheroo/package-feed/chocolatey/registration/",
+      "@type": "RegistrationsBaseUrl/3.4.0"
+    },
+    {
+      "@id": "https://supermarsx.github.io/desk-switcheroo/package-feed/chocolatey/search.json",
+      "@type": "SearchQueryService/3.0.0-beta"
+    }
+  ],
+  "version": "3.0.0"
+}

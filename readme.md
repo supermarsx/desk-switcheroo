@@ -28,6 +28,10 @@ A lightweight Windows virtual desktop switcher widget for your taskbar. Navigate
 2. Extract anywhere
 3. Run `DeskSwitcheroo.exe`
 
+### Package managers
+
+Use the [Desk Switcheroo package feed](https://supermarsx.github.io/desk-switcheroo/package-feed/) for Chocolatey 2.x and a downloadable WinGet local manifest. The MSI installs for the Windows account running the command.
+
 ### Windows installers
 
 Download from [Releases](https://github.com/supermarsx/desk-switcheroo/releases/latest):

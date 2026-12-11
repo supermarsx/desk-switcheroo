@@ -1,0 +1,44 @@
+{
+  "@id": "https://supermarsx.github.io/desk-switcheroo/package-feed/chocolatey/registration/mariana.deskswitcheroo/index.json",
+  "count": 1,
+  "items": [
+    {
+      "@id": "https://supermarsx.github.io/desk-switcheroo/package-feed/chocolatey/registration/mariana.deskswitcheroo/index.json#page",
+      "@type": "catalog:CatalogPage",
+      "count": 1,
+      "items": [
+        {
+          "@id": "https://supermarsx.github.io/desk-switcheroo/package-feed/chocolatey/registration/mariana.deskswitcheroo/26.0.27.json",
+          "@type": "Package",
+          "catalogEntry": {
+            "@id": "https://supermarsx.github.io/desk-switcheroo/package-feed/chocolatey/catalog/mariana.deskswitcheroo/26.0.27.json",
+            "@type": [
+              "PackageDetails",
+              "catalog:Permalink"
+            ],
+            "authors": "supermarsx",
+            "dependencyGroups": [],
+            "description": "A lightweight Windows virtual desktop switcher widget.",
+            "id": "mariana.deskswitcheroo",
+            "licenseUrl": "https://github.com/supermarsx/desk-switcheroo/blob/main/license.md",
+            "listed": true,
+            "packageContent": "https://supermarsx.github.io/desk-switcheroo/package-feed/chocolatey/flat/mariana.deskswitcheroo/26.0.27/mariana.deskswitcheroo.26.0.27.nupkg",
+            "projectUrl": "https://github.com/supermarsx/desk-switcheroo",
+            "published": "2026-12-11T14:06:23Z",
+            "requireLicenseAcceptance": false,
+            "summary": "A lightweight Windows virtual desktop switcher widget.",
+            "tags": [],
+            "title": "Desk Switcheroo",
+            "version": "26.0.27"
+          },
+          "listed": true,
+          "packageContent": "https://supermarsx.github.io/desk-switcheroo/package-feed/chocolatey/flat/mariana.deskswitcheroo/26.0.27/mariana.deskswitcheroo.26.0.27.nupkg",
+          "published": "2026-12-11T14:06:23Z",
+          "registration": "https://supermarsx.github.io/desk-switcheroo/package-feed/chocolatey/registration/mariana.deskswitcheroo/index.json"
+        }
+      ],
+      "lower": "26.0.27",
+      "upper": "26.0.27"
+    }
+  ]
+}

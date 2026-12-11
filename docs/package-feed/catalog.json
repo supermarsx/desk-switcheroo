@@ -1,0 +1,25 @@
+{
+  "packages": [
+    {
+      "description": "A lightweight Windows virtual desktop switcher widget.",
+      "homepage": "https://github.com/supermarsx/desk-switcheroo",
+      "id": "Mariana.DeskSwitcheroo",
+      "installers": [
+        {
+          "architecture": "x64",
+          "scope": "user",
+          "sha256": "88ec4aabd374c7fc9f1df45e085532a3a184a825fd843699a37ca196d2eb64fb",
+          "type": "msi",
+          "url": "https://github.com/supermarsx/desk-switcheroo/releases/download/v26.27/DeskSwitcheroo_Setup.msi"
+        }
+      ],
+      "license": "MIT",
+      "licenseUrl": "https://github.com/supermarsx/desk-switcheroo/blob/main/license.md",
+      "name": "Desk Switcheroo",
+      "publisher": "supermarsx",
+      "releaseUrl": "https://github.com/supermarsx/desk-switcheroo/releases/tag/v26.27",
+      "version": "26.0.27"
+    }
+  ],
+  "published": "2026-12-11T14:06:23Z"
+}
