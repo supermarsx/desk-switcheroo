@@ -61,7 +61,9 @@ Write-Host "Compiled successfully: $outPath" -ForegroundColor Green
 Copy-Item (Join-Path $root "VirtualDesktopAccessor.dll") $buildDir -Force
 $fontsDir = Join-Path $root "fonts"
 if (Test-Path $fontsDir) {
-    Copy-Item $fontsDir (Join-Path $buildDir "fonts") -Recurse -Force
+    $target = Join-Path $buildDir "fonts"
+    New-Item -Path $target -ItemType Directory -Force | Out-Null
+    Copy-Item -Path (Join-Path $fontsDir "*") -Destination $target -Recurse -Force
 }
 # Copy VERSION file
 $versionFile = Join-Path $root "VERSION"
@@ -69,11 +71,16 @@ if (Test-Path $versionFile) {
     Copy-Item $versionFile $buildDir -Force
     Write-Host "Version: $(Get-Content $versionFile)" -ForegroundColor Cyan
 }
-# Copy examples
-$examplesDir = Join-Path $root "examples"
-if (Test-Path $examplesDir) {
-    Copy-Item $examplesDir (Join-Path $buildDir "examples") -Recurse -Force
+# Copy runtime assets without nesting a directory into a previous build.
+foreach ($folder in 'examples', 'locales') {
+    $source = Join-Path $root $folder
+    if (Test-Path -LiteralPath $source -PathType Container) {
+        $target = Join-Path $buildDir $folder
+        New-Item -Path $target -ItemType Directory -Force | Out-Null
+        Copy-Item -Path (Join-Path $source '*') -Destination $target -Recurse -Force
+    }
 }
+Copy-Item (Join-Path $root "license.md") $buildDir -Force
 
 Write-Host "`nBuild complete:" -ForegroundColor Green
 Get-ChildItem $buildDir -Recurse | ForEach-Object {

@@ -28,9 +28,12 @@ A lightweight Windows virtual desktop switcher widget for your taskbar. Navigate
 2. Extract anywhere
 3. Run `DeskSwitcheroo.exe`
 
-### Installer
+### Windows installers
 
-Download `DeskSwitcheroo_Setup.exe` from [Releases](https://github.com/supermarsx/desk-switcheroo/releases/latest). Includes optional Start Menu shortcut, desktop shortcut, and start-with-Windows.
+Download from [Releases](https://github.com/supermarsx/desk-switcheroo/releases/latest):
+
+- **EXE:** `DeskSwitcheroo_Setup.exe` installs to Program Files and offers optional desktop and startup shortcuts.
+- **MSI (x64):** `DeskSwitcheroo_Setup.msi` installs for the current user without admin rights. For a quiet install, run `msiexec /i "DeskSwitcheroo_Setup.msi" /qn /norestart` in that user's context. See [Deployment & Lifecycle](docs/reference/lifecycle.md#msi-installer-deskswitcheroo_setupmsi) for upgrades and uninstall.
 
 ### From source
 

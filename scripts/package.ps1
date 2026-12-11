@@ -1,12 +1,19 @@
+[CmdletBinding()]
+param([switch] $SkipBuild)
+
 # Build + create NSIS installer + portable zip
 $ErrorActionPreference = "Stop"
 $root = "$PSScriptRoot\.."
 $buildDir = "$root\build"
 
 # Step 1: Build exe
-Write-Host "=== Building executable ===" -ForegroundColor Cyan
-& pwsh "$PSScriptRoot\build.ps1"
-if ($LASTEXITCODE -ne 0) { exit 1 }
+if (-not $SkipBuild) {
+    Write-Host "=== Building executable ===" -ForegroundColor Cyan
+    & pwsh "$PSScriptRoot\build.ps1"
+    if ($LASTEXITCODE -ne 0) { exit 1 }
+}
+$version = (Get-Content -Raw "$buildDir\VERSION").Trim()
+if ($version -notmatch '^\d{1,2}\.\d{1,5}$') { throw "Invalid release version '$version'." }
 
 # Step 2: Create portable zip
 Write-Host "=== Creating portable zip ===" -ForegroundColor Cyan
@@ -16,6 +23,7 @@ $tempPortable = "$buildDir\_portable"
 New-Item -Path $tempPortable -ItemType Directory -Force | Out-Null
 Copy-Item "$buildDir\DeskSwitcheroo.exe" "$tempPortable\"
 Copy-Item "$buildDir\VirtualDesktopAccessor.dll" "$tempPortable\"
+Copy-Item "$buildDir\VERSION" "$tempPortable\"
 if (Test-Path "$buildDir\fonts") {
     Copy-Item "$buildDir\fonts" "$tempPortable\fonts" -Recurse
 }
@@ -30,7 +38,7 @@ if (-not (Test-Path $makensis)) {
     $makensis = "C:\Program Files\NSIS\makensis.exe"
 }
 if (Test-Path $makensis) {
-    & $makensis "$root\installer\desk_switcheroo.nsi"
+    & $makensis "/DPRODUCT_VERSION=$version" "/DVI_VERSION=$version.0.0" "$root\installer\desk_switcheroo.nsi"
     if ($LASTEXITCODE -ne 0) { Write-Error "NSIS build failed"; exit 1 }
     Write-Host "Installer: $buildDir\DeskSwitcheroo_Setup.exe" -ForegroundColor Green
 } else {

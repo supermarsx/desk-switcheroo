@@ -20,7 +20,9 @@ The developer-level structure of the code is described in
 - **[PowerShell 7+](https://github.com/PowerShell/PowerShell).** All build scripts under
   `scripts/` are PowerShell (`pwsh`).
 - **[NSIS](https://nsis.sourceforge.io/) 3.x with MUI2** — *optional*, only needed to build the
-  installer (`scripts/package.ps1` skips the installer step if `makensis.exe` is not found).
+  EXE installer (`scripts/package.ps1` skips that step if `makensis.exe` is not found).
+- **[WiX Toolset](https://www.nuget.org/packages/wix/5.0.2) 5.0.2** — *optional*, needed only
+  for the x64 MSI. The WiX CLI must be on PATH or supplied via `-Wix`.
 
 The scripts locate AutoIt automatically: they honor an `AUTOIT_PATH` environment variable if
 set, otherwise they probe the standard install locations. If you do not have AutoIt installed,
@@ -40,7 +42,7 @@ step. You can also invoke AutoIt yourself: `AutoIt3_x64.exe desktop_switcher.au3
 
 ## Build scripts
 
-Everything lives in `scripts/` (13 PowerShell scripts). Run any of them with
+Build scripts live in `scripts/`. Run any of them with
 `pwsh scripts/<name>.ps1`.
 
 | Script | What it does |
@@ -48,6 +50,7 @@ Everything lives in `scripts/` (13 PowerShell scripts). Run any of them with
 | `run-dev.ps1` | Runs `desktop_switcher.au3` from source with the x64 AutoIt interpreter (no compile). |
 | `build.ps1` | Compiles `desktop_switcher.au3` to `build/DeskSwitcheroo.exe` with `Aut2Exe /x64` (embedding `assets/desk_switcheroo.ico` if present), then copies `VirtualDesktopAccessor.dll`, `fonts/`, the `VERSION` file, and `examples/` into `build/`. |
 | `package.ps1` | Runs `build.ps1`, zips `build/DeskSwitcheroo_Portable.zip` (exe + DLL + fonts), then builds `build/DeskSwitcheroo_Setup.exe` via NSIS. Skips the installer with a warning if `makensis.exe` is not found. |
+| `package-msi.ps1` | Packages the compiled x64 application and its runtime files into `build/DeskSwitcheroo_Setup.msi`. Run `build.ps1` first. |
 | `generate-icon.ps1` | Runs `tools/generate_icon.au3` (GDI+) to produce `assets/desk_switcheroo.ico`. Run this before `build.ps1` if the icon is missing. |
 | `test.ps1` | Runs `tests/TestRunner.au3` with `AutoIt3_x64.exe /ErrorStdOut` and exits with the runner's exit code (0 = all pass, 1 = failures). |
 | `lint.ps1` | Runs `Au3Check.exe` against the two aggregate roots, mirroring CI (see [Lint & format](#lint--format)). Skips with exit 0 if `Au3Check.exe` is absent. |
@@ -62,7 +65,8 @@ Everything lives in `scripts/` (13 PowerShell scripts). Run any of them with
 
 ```powershell
 pwsh scripts/build.ps1      # compile only -> build/DeskSwitcheroo.exe
-pwsh scripts/package.ps1    # build + portable zip + installer
+pwsh scripts/package.ps1    # build + portable ZIP + EXE installer
+pwsh scripts/package-msi.ps1 # package the existing build as an MSI
 pwsh scripts/test.ps1       # run the full test suite
 pwsh scripts/lint.ps1       # static analysis (as CI runs it)
 pwsh scripts/format.ps1     # auto-fix formatting before pushing
@@ -127,18 +131,19 @@ on `windows-2025-vs2026` runners, with five jobs:
 3. **test** — installs AutoIt, runs `TestRunner.au3` with the x64 interpreter, uploads
    `test_output.txt` as an artifact.
 4. **build** (needs lint, format, test) — installs AutoIt, generates the icon, runs
-   `build.ps1`, installs NSIS via Chocolatey, runs `package.ps1`, and uploads the `build/`
-   folder as an artifact.
+   `build.ps1`, packages the ZIP and EXE, and builds an x64 MSI with WiX. On the Windows
+   runner, it installs and uninstalls the MSI, verifies the files and Start Menu shortcut,
+   and verifies user-created settings survive uninstall. Then it uploads the build artifacts.
 5. **release** (needs build; runs only on a push to `main`) — see below.
 
 ### A note on releases and versioning
 
-The **release** job runs on every push to `main`. It computes the next version in `YY.N`
-form (current two-digit year, incrementing `N` from the latest existing `vYY.*` tag), writes
-that into the `VERSION` file, commits `Bump version to <version>`, creates an annotated
-`vYY.N` tag, pushes both back to `main`, assembles a source zip (the `.au3` scripts, the DLL,
-fonts, assets, license, and README), and publishes a GitHub Release with three assets:
-`DeskSwitcheroo_Setup.exe`, `DeskSwitcheroo_Portable.zip`, and `DeskSwitcheroo_Source.zip`.
+The **release** job runs on every push to `main`. CI determines the next `YY.N` version
+before packaging, then publishes those exact tested files after updating `VERSION` and
+creating the annotated `vYY.N` tag. The GitHub Release includes
+`DeskSwitcheroo_Setup.exe`, `DeskSwitcheroo_Setup.msi`, `DeskSwitcheroo_Portable.zip`,
+and `DeskSwitcheroo_Source.zip`. Windows Installer represents the release version as
+`YY.0.N`; for example, app release `26.27` has MSI product version `26.0.27`.
 
 > **Consequence to be aware of:** because the release job triggers on any push to `main`, a
 > merge to `main` cuts a new release and tag — including a docs-only change. This is

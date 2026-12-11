@@ -14,10 +14,10 @@ reference it links to.
 
 ## Deployment channels
 
-Desk Switcheroo ships as three release artifacts, produced by the CI `release`
+Desk Switcheroo ships as four release assets, produced by the CI `release`
 job on every push to `main` (see `.github/workflows/ci.yml`):
-`DeskSwitcheroo_Portable.zip`, `DeskSwitcheroo_Setup.exe`, and
-`DeskSwitcheroo_Source.zip`. Package-manager manifests wrap the first two.
+`DeskSwitcheroo_Portable.zip`, `DeskSwitcheroo_Setup.exe`, `DeskSwitcheroo_Setup.msi`,
+and `DeskSwitcheroo_Source.zip`. Package-manager manifests still use the EXE or portable ZIP.
 
 ### Portable ZIP (recommended)
 
@@ -59,6 +59,27 @@ install directory — it must be the **last** argument, unquoted, e.g.
 `DeskSwitcheroo_Setup.exe /S /D=C:\Tools\DeskSwitcheroo`. The uninstaller
 likewise accepts `/S` for a silent uninstall.
 
+### MSI installer (`DeskSwitcheroo_Setup.msi`)
+
+The x64 MSI installs for the current Windows user without elevation. It uses
+`%LOCALAPPDATA%\DeskSwitcheroo` so Desk Switcheroo can save its settings next to
+the executable. It creates a Start Menu shortcut and an Installed Apps entry.
+It does not create a desktop shortcut or enable autostart.
+
+Quit the running app before installing, upgrading, or uninstalling. Run these
+commands as the target user, not as SYSTEM or in a machine-wide deployment:
+
+```powershell
+msiexec /i "DeskSwitcheroo_Setup.msi" /qn /norestart
+msiexec /x "DeskSwitcheroo_Setup.msi" /qn /norestart
+```
+
+For upgrades, install the new MSI. Don't extract the portable ZIP over an MSI install.
+The EXE installer uses a different directory and is not upgraded by the MSI.
+Back up your settings before switching channels, especially before uninstalling the
+EXE, which removes its entire install directory. If you already have a script-managed
+install in `%LOCALAPPDATA%\DeskSwitcheroo`, move it aside before switching to MSI.
+
 ### Chocolatey / Scoop / WinGet
 
 The repository carries package manifests under `packaging/`. Each is present in
@@ -87,7 +108,8 @@ binary; see [Building from Source](building.md) for prerequisites.
 | Channel | Elevation | Auto-update path | Leaves behind on uninstall |
 |---|---|---|---|
 | Portable ZIP | None | In-app update check downloads a new portable ZIP | Nothing, if you never enabled autostart; otherwise the `Run` registry value stays (see below) |
-| NSIS installer | Admin (install & uninstall) | Re-run a newer Setup, or in-app update check | Only files/logs you redirected outside `$INSTDIR`; see [Uninstall](#uninstall) |
+| NSIS installer | Admin (install & uninstall) | Run a newer EXE setup | Only files/logs you redirected outside `$INSTDIR`; see [Uninstall](#uninstall) |
+| MSI installer | None; current user | Install the newer MSI | User-created settings, labels, state, and logs |
 | Chocolatey | Admin (wraps Setup) | `choco upgrade` | Same as installer |
 | Scoop | None | `scoop update` | Scoop manages the folder |
 | WinGet | Admin (wraps Setup) | `winget upgrade` | Same as installer |
@@ -136,10 +158,10 @@ you switch desktops, rename them, and so on. See
 
 When update checking is enabled, the app checks for a newer release in the
 background (see [Stability & Mitigations](stability.md) for how a failed check is
-handled). Portable users receive a new portable ZIP; installer users re-run a
-newer `DeskSwitcheroo_Setup.exe` (or `choco upgrade` / `winget upgrade` /
-`scoop update`). Because settings live in the INI files, updating in place keeps
-your configuration.
+handled). Use the same distribution channel to update: a new portable ZIP, EXE
+setup, or MSI. For package-manager installs use `choco upgrade`, `winget upgrade`,
+or `scoop update`. The app's download button retrieves the portable ZIP; for an
+MSI-installed copy get the new MSI from Releases instead.
 
 ### Back up and migrate your config
 
@@ -157,6 +179,11 @@ machines running the same Desk Switcheroo version. See
 [Persistence & Profiles](../guides/persistence.md) for details on each file.
 
 ### Uninstall
+
+**MSI.** Quit Desk Switcheroo and remove it via Installed Apps or `msiexec /x`.
+The MSI removes its files and shortcut, but retains user-created settings and
+other data. If you enabled “Start with Windows” from within the app, disable it
+before uninstalling.
 
 **Installer (or Chocolatey/WinGet, which wrap it).** The NSIS uninstall section
 (`installer/desk_switcheroo.nsi`) does the following, in order:

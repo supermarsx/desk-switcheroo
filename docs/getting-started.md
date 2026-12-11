@@ -22,7 +22,7 @@ front is that syncing labels with Windows' own desktop names works only on Windo
 
 ## Install
 
-There are two common routes. Both leave you with the same app; pick whichever you prefer.
+Choose the portable ZIP, EXE installer, or MSI. All three ship the same x64 app.
 Package-manager channels (Chocolatey, Scoop, winget) and run-from-source are covered in
 [Deployment & Lifecycle](reference/lifecycle.md).
 
@@ -52,6 +52,13 @@ two are optional and unchecking them is fine.
 > and desktop shortcuts and an entry in *Add or remove programs*. For silent install (`/S`),
 > a custom directory (`/D=`), and exactly what each channel leaves behind on uninstall, see
 > [Deployment & Lifecycle](reference/lifecycle.md).
+
+### MSI installer (`DeskSwitcheroo_Setup.msi`)
+
+Download the MSI from the [latest release](https://github.com/supermarsx/desk-switcheroo/releases/latest).
+It installs for your Windows account in `%LOCALAPPDATA%\DeskSwitcheroo`, adds a Start Menu shortcut,
+and does not require admin rights. Use newer MSIs to update an MSI install. See
+[Deployment & Lifecycle](reference/lifecycle.md#msi-installer-deskswitcheroo_setupmsi) for quiet deployment.
 
 ## First run
 

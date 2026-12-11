@@ -1,0 +1,31 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Desk Switcheroo" Manufacturer="supermarsx" Version="$(MsiVersion)"
+           UpgradeCode="fdfbf4ea-06d3-4f4b-8b90-baebc8d01526" Scope="perUser">
+    <SummaryInformation Description="Desk Switcheroo x64 installer" />
+    <MajorUpgrade Schedule="afterInstallInitialize"
+                  DowngradeErrorMessage="A newer version of Desk Switcheroo is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/supermarsx/desk-switcheroo" />
+    <Icon Id="DeskSwitcherooIcon" SourceFile="$(AppIcon)" />
+    <Property Id="ARPPRODUCTICON" Value="DeskSwitcherooIcon" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="INSTALLFOLDER" Name="DeskSwitcheroo">
+        <Component Id="StartMenuRegistration" Guid="b023be5f-e149-4c33-804a-8dcd9834a54b">
+          <Shortcut Id="StartMenuDeskSwitcheroo" Directory="ProgramMenuFolder" Name="Desk Switcheroo"
+                    Target="[#AppExecutable]" WorkingDirectory="INSTALLFOLDER" />
+          <RemoveFolder Id="RemoveInstallFolder" On="uninstall" />
+          <RegistryValue Root="HKCU" Key="Software\DeskSwitcheroo\MSI" Name="Installed"
+                         Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+        <?include $(PayloadInclude)?>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="Application" Title="Desk Switcheroo">
+      <ComponentRef Id="StartMenuRegistration" />
+      <ComponentGroupRef Id="Payload" />
+    </Feature>
+  </Package>
+</Wix>

@@ -82,6 +82,7 @@ Section "Core Files (required)" SecCore
     SetOutPath "$INSTDIR"
     File "..\build\DeskSwitcheroo.exe"
     File "..\build\VirtualDesktopAccessor.dll"
+    File "..\build\VERSION"
 
     ; Write install dir to registry
     WriteRegStr HKLM "Software\DeskSwitcheroo" "InstallDir" "$INSTDIR"
@@ -140,6 +141,7 @@ Section "Uninstall"
     ; Remove files
     Delete "$INSTDIR\DeskSwitcheroo.exe"
     Delete "$INSTDIR\VirtualDesktopAccessor.dll"
+    Delete "$INSTDIR\VERSION"
     Delete "$INSTDIR\Uninstall.exe"
 
     ; Remove fonts directory
