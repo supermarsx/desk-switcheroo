@@ -22,7 +22,17 @@ A lightweight Windows virtual desktop switcher widget for your taskbar. Navigate
 
 ## Installation
 
-### Portable (recommended)
+### Quick install (Windows x64)
+
+Open PowerShell as your normal Windows user and paste:
+
+```powershell
+irm https://raw.githubusercontent.com/supermarsx/desk-switcheroo/main/install.ps1 | iex
+```
+
+This runs the [installer script](install.ps1), checks the latest stable x64 MSI against its published SHA-256, and installs it for your account without admin rights. Quit Desk Switcheroo first if you’re upgrading. Prefer not to run a downloaded script? Use the [MSI directly](https://github.com/supermarsx/desk-switcheroo/releases/latest).
+
+### Portable
 
 1. Download the latest `DeskSwitcheroo_Portable.zip` from [Releases](https://github.com/supermarsx/desk-switcheroo/releases/latest)
 2. Extract anywhere

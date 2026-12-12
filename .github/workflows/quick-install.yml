@@ -1,0 +1,29 @@
+name: Quick install smoke test
+on:
+  push:
+    branches: [main]
+    paths: ['install.ps1', '.github/workflows/quick-install.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - name: Run the published one-liner in Windows PowerShell
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $app = Join-Path $env:LOCALAPPDATA 'DeskSwitcheroo/DeskSwitcheroo.exe'
+          if (Test-Path -LiteralPath $app) { throw 'Existing installation on smoke-test runner.' }
+          $url = 'https://raw.githubusercontent.com/supermarsx/desk-switcheroo/main/install.ps1'
+          $pinned = (Invoke-WebRequest -Uri ($url -replace '/main/', "/$env:GITHUB_SHA/") -UseBasicParsing -TimeoutSec 30).Content
+          $live = Invoke-RestMethod -Uri $url -TimeoutSec 30
+          if ($live -cne $pinned) { throw 'The public installer no longer matches this commit.' }
+          irm https://raw.githubusercontent.com/supermarsx/desk-switcheroo/main/install.ps1 | iex
+          if (-not (Test-Path -LiteralPath $app -PathType Leaf)) {
+            throw 'The quick installer did not install the per-user executable.'
+          }
