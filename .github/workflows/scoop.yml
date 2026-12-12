@@ -1,0 +1,46 @@
+name: Refresh Scoop manifest
+on:
+  workflow_run:
+    workflows: ['CI']
+    branches: [main]
+    types: [completed]
+  schedule:
+    - cron: '21 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desk-switcheroo-scoop
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: >-
+      github.repository == 'supermarsx/desk-switcheroo' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.event == 'push'))
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - run: python3 -m unittest discover -s packaging/feed
+      - run: python3 packaging/feed/refresh_scoop.py
+      - name: Push only a changed manifest
+        run: |
+          set -euo pipefail
+          manifest=packaging/scoop/desk-switcheroo.json
+          if git diff --quiet -- "$manifest"; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$manifest"
+          git commit -m "Refresh Scoop manifest [skip release]"
+          git push origin HEAD:main

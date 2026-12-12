@@ -84,19 +84,20 @@ install in `%LOCALAPPDATA%\DeskSwitcheroo`, move it aside before switching to MS
 
 The project's [keyless package feed](https://supermarsx.github.io/desk-switcheroo/package-feed/) serves a Chocolatey 2.x source and a WinGet local manifest using the release's x64 MSI. The project feed does not publish to the Chocolatey community or Microsoft WinGet catalogs and is not a hosted WinGet REST source. Run installers from the intended Windows account, not as SYSTEM.
 
-The separate manifests under `packaging/` are legacy templates, not the live
-Chocolatey source or the current WinGet local manifest. All three
-are pinned to version 26.6 and declare the MIT license.
+For Scoop on Windows x64, add this repository directly as a bucket:
 
-| Manifest | File | Wraps | License field |
-|---|---|---|---|
-| Chocolatey | `packaging/chocolatey/desk-switcheroo.nuspec` (+ `tools/chocolateyinstall.ps1`) | `DeskSwitcheroo_Setup.exe`, installed with `/S` | `licenseUrl` → `license.md` on GitHub; `requireLicenseAcceptance` = false |
-| Scoop | `packaging/scoop/desk-switcheroo.json` | `DeskSwitcheroo_Portable.zip` | `"license": "MIT"` |
-| WinGet | `packaging/winget/supermarsx.DeskSwitcheroo.yaml` | `DeskSwitcheroo_Setup.exe` (`nullsoft`) | `License: MIT`, `LicenseUrl` → `license.md` |
+```powershell
+scoop bucket add desk-switcheroo https://github.com/supermarsx/desk-switcheroo.git
+scoop install desk-switcheroo/desk-switcheroo
+scoop update desk-switcheroo
+```
 
-The Scoop manifest supports auto-update (`checkver`/`autoupdate` against GitHub
-releases). The Chocolatey and WinGet manifests carry empty checksum fields in the
-repo (filled at publish time).
+Scoop installs the portable ZIP, not the MSI or setup EXE. The repository
+refreshes its checksummed Scoop manifest after successful main CI and checks
+for missed releases daily. No catalog credentials are needed.
+
+The Chocolatey and WinGet definitions under `packaging/` are legacy EXE
+templates, not the current project Chocolatey source or WinGet local manifest.
 
 ### Run from source
 

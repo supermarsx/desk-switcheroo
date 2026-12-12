@@ -92,14 +92,11 @@ leaves the UI blank.
 |---|---|:-:|---|
 | Portable ZIP | `DeskSwitcheroo_Portable.zip` | No | Release asset — extract and run. |
 | Installer | `DeskSwitcheroo_Setup.exe` | Yes (admin) | Release asset — NSIS installer to `%ProgramFiles%\DeskSwitcheroo`. |
-| Chocolatey | `packaging/chocolatey/` | Yes (admin) | Wraps the Setup.exe with silent `/S`. |
-| Scoop | `packaging/scoop/desk-switcheroo.json` | No | References the portable ZIP. |
-| winget | `packaging/winget/supermarsx.DeskSwitcheroo.yaml` | Yes (admin) | References the Setup.exe (nullsoft). |
+| Chocolatey | x64 MSI | No | The project's Chocolatey source installs for the current user. |
+| Scoop | `DeskSwitcheroo_Portable.zip` | No | Add the project repository as a Scoop bucket. |
+| WinGet | x64 MSI | No | Local manifest, not a hosted WinGet source. |
 | From source | git clone | No | Run/compile with AutoIt (see [Building from Source](building.md)). |
 
-The portable ZIP and installer are the two channels published as GitHub release assets. The
-Chocolatey, Scoop, and winget manifests are maintained in `packaging/` and currently pin an
-earlier version with empty checksums, which indicates they are packaging templates rather than
-confirmed-published entries in the public Chocolatey / Scoop / winget repositories. For the
-authoritative, per-channel status — plus silent-install flags, auto-update paths, and exactly
-what each channel leaves behind on uninstall — see [Deployment & Lifecycle](lifecycle.md).
+The portable ZIP, Setup EXE, and MSI are published as GitHub release assets.
+See [Deployment & Lifecycle](lifecycle.md) for per-channel install, update and
+uninstall instructions. The project channels do not imply public catalog listings.

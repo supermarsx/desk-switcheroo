@@ -1,18 +1,20 @@
 {
-    "version": "26.6",
+    "version": "26.27",
     "description": "A lightweight Windows virtual desktop switcher widget for your taskbar",
     "homepage": "https://github.com/supermarsx/desk-switcheroo",
     "license": "MIT",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/supermarsx/desk-switcheroo/releases/download/v26.6/DeskSwitcheroo_Portable.zip",
-            "hash": ""
+            "url": "https://github.com/supermarsx/desk-switcheroo/releases/download/v26.27/DeskSwitcheroo_Portable.zip",
+            "hash": "ad79bef0704e1aba29ef58f04a4fbce1d89399988c58e5064d8ff09ae3266a50"
         }
     },
-    "extract_dir": "",
     "bin": "DeskSwitcheroo.exe",
     "shortcuts": [
-        ["DeskSwitcheroo.exe", "Desk Switcheroo"]
+        [
+            "DeskSwitcheroo.exe",
+            "Desk Switcheroo"
+        ]
     ],
     "checkver": "github",
     "autoupdate": {
