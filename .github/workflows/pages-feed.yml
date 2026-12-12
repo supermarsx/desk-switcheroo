@@ -1,0 +1,96 @@
+name: Docs and package feed
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**', 'packaging/feed/**', '.github/workflows/pages-feed.yml']
+  workflow_run:
+    workflows: ['CI']
+    branches: [main]
+    types: [completed]
+  schedule:
+    - cron: '37 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-and-package-feed
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      github.repository == 'supermarsx/desk-switcheroo' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.event == 'push'))
+    runs-on: ubuntu-latest
+    outputs:
+      build_type: ${{ steps.source.outputs.build_type }}
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      # Only use current trusted main, never artifacts or checkout refs from the completed workflow.
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - run: python3 -m unittest discover -s packaging/feed
+      - run: node --test packaging/feed/worker.test.mjs
+      - name: Choose newest stable MSI and render its catalog
+        run: |
+          set -euo pipefail
+          python3 packaging/feed/publish.py --out "${RUNNER_TEMP}/desk-feed"
+          python3 packaging/feed/publish.py --out "${RUNNER_TEMP}/desk-feed" --check
+      - name: Build the existing documentation
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./docs
+          destination: ./_site
+      - name: Include the exact generated feed with the docs
+        run: |
+          set -euo pipefail
+          test -s _site/index.html
+          test -s _site/reference/lifecycle.html
+          mkdir -p _site/package-feed
+          cp -a "${RUNNER_TEMP}/desk-feed/." _site/package-feed/
+          # Preserve checked-in historical package paths while verifying every
+          # member of the fresh feed byte-for-byte.
+          while IFS= read -r -d '' f; do
+            cmp "$f" "_site/package-feed/${f#"${RUNNER_TEMP}/desk-feed/"}"
+          done < <(find "${RUNNER_TEMP}/desk-feed" -type f -print0)
+          test -s _site/package-feed/chocolatey/index.json
+          test -s _site/package-feed/winget.yaml
+      - name: Read current Pages source (no settings change)
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if type=$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq .build_type); then
+            echo "build_type=$type" >> "$GITHUB_OUTPUT"
+          else
+            echo '::warning::Cannot read Pages source; built an artifact without deploying.'
+          fi
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ./_site
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.build_type == 'workflow'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Deploy docs and catalog together
+        uses: actions/deploy-pages@v4
+        id: deploy

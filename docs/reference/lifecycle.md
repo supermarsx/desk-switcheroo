@@ -82,11 +82,10 @@ install in `%LOCALAPPDATA%\DeskSwitcheroo`, move it aside before switching to MS
 
 ### Chocolatey / Scoop / WinGet
 
-The project's [keyless package feed](https://supermarsx.github.io/desk-switcheroo/package-feed/) serves a Chocolatey 2.x source and a WinGet local manifest using the release's x64 MSI. The project feed does not publish to the Chocolatey community or Microsoft WinGet catalogs. Run it from the intended Windows account, not as SYSTEM.
+The project's [keyless package feed](https://supermarsx.github.io/desk-switcheroo/package-feed/) serves a Chocolatey 2.x source and a WinGet local manifest using the release's x64 MSI. The project feed does not publish to the Chocolatey community or Microsoft WinGet catalogs and is not a hosted WinGet REST source. Run installers from the intended Windows account, not as SYSTEM.
 
-The repository carries package manifests under `packaging/`. Each is present in
-the repo as a manifest; treat these as manifest definitions rather than a
-confirmation that the package is live in the corresponding public feed. All three
+The separate manifests under `packaging/` are legacy templates, not the live
+Chocolatey source or the current WinGet local manifest. All three
 are pinned to version 26.6 and declare the MIT license.
 
 | Manifest | File | Wraps | License field |
@@ -112,9 +111,9 @@ binary; see [Building from Source](building.md) for prerequisites.
 | Portable ZIP | None | In-app update check downloads a new portable ZIP | Nothing, if you never enabled autostart; otherwise the `Run` registry value stays (see below) |
 | NSIS installer | Admin (install & uninstall) | Run a newer EXE setup | Only files/logs you redirected outside `$INSTDIR`; see [Uninstall](#uninstall) |
 | MSI installer | None; current user | Install the newer MSI | User-created settings, labels, state, and logs |
-| Chocolatey | Admin (wraps Setup) | `choco upgrade` | Same as installer |
+| Project Chocolatey source | None for the MSI; current user | `choco upgrade` with the project source | Same as MSI |
 | Scoop | None | `scoop update` | Scoop manages the folder |
-| WinGet | Admin (wraps Setup) | `winget upgrade` | Same as installer |
+| WinGet local manifest | None for the MSI; current user | Download and install the refreshed local manifest | Same as MSI |
 | From source | None | `git pull` | Nothing (your working copy) |
 
 ## User lifecycle

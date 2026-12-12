@@ -15,11 +15,14 @@ git commit -m "Refresh Desk Switcheroo package feed [skip release]"
 git push
 ```
 
-This project uses GitHub Pages' existing `main:/docs` branch publishing. The normal
-maintainer push deploys both the existing documentation and the static feed. A
-GitHub Actions `GITHUB_TOKEN` push does not reliably trigger branch-source Pages
-builds, so this workflow verifies publishing but does not auto-commit refreshes.
-No registry publication, registry API key, or Pages settings change is required.
+The **Docs and package feed** Actions workflow assembles the existing Jekyll
+docs and a fresh catalog in one artifact. It runs after successful main CI and
+reconciles daily. With Pages set to **Deploy from a branch**, the workflow
+only builds the artifact; use the manual refresh above for the live source.
+To turn on automatic deployment, inspect the artifact first, then select
+**GitHub Actions** as the Pages source and run **Docs and package feed** from
+main. The URL and package IDs stay the same. No registry API key is required.
+If the new build cannot be deployed, switch Pages back to `main:/docs`.
 
 The static WinGet manifest is installable locally. Optional `worker.mjs` implements
 the WinGet REST protocol against this one project catalog and can be deployed
