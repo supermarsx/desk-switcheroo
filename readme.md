@@ -20,42 +20,15 @@ A lightweight Windows virtual desktop switcher widget for your taskbar. Navigate
 
 > To run from source, you also need [AutoIt v3](https://www.autoitscript.com/) (64-bit). The compiled `.exe` works standalone.
 
-## Installation
+## Quick install (Windows x64)
 
-### Quick install (Windows x64)
-
-Open PowerShell as your normal Windows user and paste:
+Run in PowerShell (no admin needed):
 
 ```powershell
 irm https://raw.githubusercontent.com/supermarsx/desk-switcheroo/main/install.ps1 | iex
 ```
 
-This runs the [installer script](install.ps1), checks the latest stable x64 MSI against its published SHA-256, and installs it for your account without admin rights. Quit Desk Switcheroo first if you’re upgrading. Prefer not to run a downloaded script? Use the [MSI directly](https://github.com/supermarsx/desk-switcheroo/releases/latest).
-
-### Portable
-
-1. Download the latest `DeskSwitcheroo_Portable.zip` from [Releases](https://github.com/supermarsx/desk-switcheroo/releases/latest)
-2. Extract anywhere
-3. Run `DeskSwitcheroo.exe`
-
-### Package managers
-
-Use the [Desk Switcheroo package feed](https://supermarsx.github.io/desk-switcheroo/package-feed/) for Chocolatey 2.x and a downloadable WinGet local manifest. The MSI installs for the Windows account running the command.
-
-### Windows installers
-
-Download from [Releases](https://github.com/supermarsx/desk-switcheroo/releases/latest):
-
-- **EXE:** `DeskSwitcheroo_Setup.exe` installs to Program Files and offers optional desktop and startup shortcuts.
-- **MSI (x64):** `DeskSwitcheroo_Setup.msi` installs for the current user without admin rights. For a quiet install, run `msiexec /i "DeskSwitcheroo_Setup.msi" /qn /norestart` in that user's context. See [Deployment & Lifecycle](docs/reference/lifecycle.md#msi-installer-deskswitcheroo_setupmsi) for upgrades and uninstall.
-
-### From source
-
-```
-git clone https://github.com/supermarsx/desk-switcheroo.git
-cd desk-switcheroo
-AutoIt3_x64.exe desktop_switcher.au3
-```
+[Other installation options →](docs/getting-started.md#install)
 
 ## Quick Start
 
