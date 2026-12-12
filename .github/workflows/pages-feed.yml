@@ -55,17 +55,19 @@ jobs:
       - name: Include the exact generated feed with the docs
         run: |
           set -euo pipefail
-          test -s _site/index.html
-          test -s _site/reference/lifecycle.html
-          mkdir -p _site/package-feed
-          cp -a "${RUNNER_TEMP}/desk-feed/." _site/package-feed/
+          # Jekyll writes as root inside its action container. Copy to a runner-owned tree.
+          cp -R _site _publish
+          test -s _publish/index.html
+          test -s _publish/reference/lifecycle.html
+          mkdir -p _publish/package-feed
+          cp -a "${RUNNER_TEMP}/desk-feed/." _publish/package-feed/
           # Preserve checked-in historical package paths while verifying every
           # member of the fresh feed byte-for-byte.
           while IFS= read -r -d '' f; do
-            cmp "$f" "_site/package-feed/${f#"${RUNNER_TEMP}/desk-feed/"}"
+            cmp "$f" "_publish/package-feed/${f#"${RUNNER_TEMP}/desk-feed/"}"
           done < <(find "${RUNNER_TEMP}/desk-feed" -type f -print0)
-          test -s _site/package-feed/chocolatey/index.json
-          test -s _site/package-feed/winget.yaml
+          test -s _publish/package-feed/chocolatey/index.json
+          test -s _publish/package-feed/winget.yaml
       - name: Read current Pages source (no settings change)
         id: source
         env:
@@ -78,7 +80,7 @@ jobs:
           fi
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: ./_site
+          path: ./_publish
 
   deploy:
     needs: build
