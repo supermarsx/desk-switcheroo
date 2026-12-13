@@ -36,8 +36,6 @@ Or download from the [latest release](https://github.com/supermarsx/desk-switche
 
 [Other installation options →](docs/getting-started.md#install)
 
-**Enjoying Desk Switcheroo?** Share the love and [send it to a friend](https://github.com/supermarsx/desk-switcheroo).
-
 ## Quick Start
 
 1. The widget appears at the bottom-left of your taskbar
@@ -189,6 +187,10 @@ Full documentation is published as a browsable site at **<https://supermarsx.git
 - **Guides** — [Everyday Usage](docs/guides/usage.md), [Coloring & Theming](docs/guides/coloring.md), [Desktop Management](docs/guides/desktop-management.md), [Persistence & Profiles](docs/guides/persistence.md), [Rules Engine & Hooks](docs/guides/rules-engine.md), [Logging & Diagnostics](docs/guides/logging.md)
 - **Reference** — [Compatibility](docs/reference/compatibility.md), [Stability & Mitigations](docs/reference/stability.md), [Known Limitations](docs/reference/limitations.md), [Architecture & Patterns](docs/reference/architecture.md), [Building from Source](docs/reference/building.md), [Deployment & Lifecycle](docs/reference/lifecycle.md), [Licensing](docs/reference/licensing.md)
 - [Comparison with Other Tools](docs/comparison.md) — researched, source-cited, with per-use-case recommendations
+
+## Spread the word
+
+**Enjoying Desk Switcheroo?** Share the love and [send it to a friend](https://github.com/supermarsx/desk-switcheroo).
 
 ## License
 
