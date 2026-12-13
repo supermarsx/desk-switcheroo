@@ -32,6 +32,8 @@ irm https://raw.githubusercontent.com/supermarsx/desk-switcheroo/main/install.ps
 
 [Other installation options →](docs/getting-started.md#install)
 
+**Enjoying Desk Switcheroo?** Share the love and [send it to a friend](https://github.com/supermarsx/desk-switcheroo).
+
 ## Quick Start
 
 1. The widget appears at the bottom-left of your taskbar
