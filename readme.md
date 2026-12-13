@@ -122,6 +122,10 @@ irm https://raw.githubusercontent.com/supermarsx/desk-switcheroo/main/install.ps
 
 For a fuller, source-cited comparison with per-use-case recommendations, see [Comparison with Other Tools](docs/comparison.md).
 
+## In the press
+
+Thanks to Sydney Butler for featuring Desk Switcheroo in [3 open-source virtual desktop tools that make Windows’s built-in feature look outdated](https://tech.yahoo.com/computing/articles/3-open-source-virtual-desktop-000012686.html) (How-To Geek, via Yahoo Tech).
+
 ## Localization
 
 Desk Switcheroo supports 34 locales out of the box:
