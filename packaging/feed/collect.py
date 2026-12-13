@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Read Desk Switcheroo's public stable GitHub release. No token is used."""
+"""Read Desk Switcheroo's public stable GitHub release. Authentication is optional."""
 import json
+import os
 import re
 import urllib.request
 
@@ -11,9 +12,13 @@ ASSET = "DeskSwitcheroo_Setup.msi"
 
 
 def get_release():
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "desk-switcheroo-feed"}
+    token = os.environ.get("GH_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
     request = urllib.request.Request(
         f"https://api.github.com/repos/{REPO}/releases/latest",
-        headers={"Accept": "application/vnd.github+json", "User-Agent": "desk-switcheroo-feed"},
+        headers=headers,
     )
     with urllib.request.urlopen(request, timeout=30) as response:
         return json.load(response)

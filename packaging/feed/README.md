@@ -16,8 +16,12 @@ git push
 ```
 
 The **Docs and package feed** Actions workflow assembles the existing Jekyll
-docs and a fresh catalog in one artifact. It runs after successful main CI and
-reconciles daily. With Pages set to **Deploy from a branch**, the workflow
+docs and a fresh catalog in one artifact. It and **Refresh Scoop manifest**
+run automatically only after a stable GitHub release is published. The main
+release job calls them after uploading the assets; manually published stable
+releases trigger them directly. Neither runs on a timer or after ordinary CI.
+Both still support manual runs from main for recovery. Actions uses its
+built-in token for release metadata; public asset downloads are unchanged. With Pages set to **Deploy from a branch**, the workflow
 only builds the artifact; use the manual refresh above for the live source.
 To turn on automatic deployment, inspect the artifact first, then select
 **GitHub Actions** as the Pages source and run **Docs and package feed** from

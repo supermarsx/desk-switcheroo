@@ -201,3 +201,19 @@ jobs:
             build/DeskSwitcheroo_Source.zip
           fail_on_unmatched_files: true
           generate_release_notes: true
+
+  # The release uses GITHUB_TOKEN, so its published event cannot start another
+  # workflow. Call the refreshes only if publication and all asset uploads succeed.
+  refresh-scoop:
+    needs: release
+    permissions:
+      contents: write
+    uses: ./.github/workflows/scoop.yml
+
+  refresh-package-feed:
+    needs: release
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages-feed.yml

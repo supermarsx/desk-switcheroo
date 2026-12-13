@@ -1,11 +1,8 @@
 name: Refresh Scoop manifest
 on:
-  workflow_run:
-    workflows: ['CI']
-    branches: [main]
-    types: [completed]
-  schedule:
-    - cron: '21 5 * * *'
+  workflow_call:
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -19,12 +16,9 @@ jobs:
   refresh:
     if: >-
       github.repository == 'supermarsx/desk-switcheroo' &&
-      github.ref == 'refs/heads/main' &&
-      (github.event_name != 'workflow_run' ||
-       (github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.head_repository.full_name == github.repository &&
-        github.event.workflow_run.head_branch == 'main' &&
-        github.event.workflow_run.event == 'push'))
+      ((github.event_name == 'release' && !github.event.release.prerelease && !github.event.release.draft) ||
+       (github.ref == 'refs/heads/main' &&
+        (github.event_name == 'push' || github.event_name == 'workflow_dispatch')))
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -33,7 +27,10 @@ jobs:
         with:
           ref: main
       - run: python3 -m unittest discover -s packaging/feed
-      - run: python3 packaging/feed/refresh_scoop.py
+      - name: Refresh from the latest published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 packaging/feed/refresh_scoop.py
       - name: Push only a changed manifest
         run: |
           set -euo pipefail

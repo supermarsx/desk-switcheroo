@@ -1,14 +1,8 @@
 name: Docs and package feed
 on:
-  push:
-    branches: [main]
-    paths: ['docs/**', 'packaging/feed/**', '.github/workflows/pages-feed.yml']
-  workflow_run:
-    workflows: ['CI']
-    branches: [main]
-    types: [completed]
-  schedule:
-    - cron: '37 5 * * *'
+  workflow_call:
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -22,12 +16,9 @@ jobs:
   build:
     if: >-
       github.repository == 'supermarsx/desk-switcheroo' &&
-      github.ref == 'refs/heads/main' &&
-      (github.event_name != 'workflow_run' ||
-       (github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.head_repository.full_name == github.repository &&
-        github.event.workflow_run.head_branch == 'main' &&
-        github.event.workflow_run.event == 'push'))
+      ((github.event_name == 'release' && !github.event.release.prerelease && !github.event.release.draft) ||
+       (github.ref == 'refs/heads/main' &&
+        (github.event_name == 'push' || github.event_name == 'workflow_dispatch')))
     runs-on: ubuntu-latest
     outputs:
       build_type: ${{ steps.source.outputs.build_type }}
@@ -35,7 +26,7 @@ jobs:
       contents: read
       pages: read
     steps:
-      # Only use current trusted main, never artifacts or checkout refs from the completed workflow.
+      # Use current trusted main, never a release tag as the checkout ref.
       - uses: actions/checkout@v6
         with:
           ref: main
@@ -43,6 +34,8 @@ jobs:
       - run: python3 -m unittest discover -s packaging/feed
       - run: node --test packaging/feed/worker.test.mjs
       - name: Choose newest stable MSI and render its catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           python3 packaging/feed/publish.py --out "${RUNNER_TEMP}/desk-feed"
