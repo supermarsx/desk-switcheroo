@@ -190,7 +190,7 @@ Full documentation is published as a browsable site at **<https://supermarsx.git
 
 ## Project policies
 
-[Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Report a security issue](SECURITY.md)
+[Accessibility](accessibility.md) · [Contributing](contributing.md) · [Code of conduct](code_of_conduct.md) · [Report a security issue](security.md)
 
 ## Spread the word
 
