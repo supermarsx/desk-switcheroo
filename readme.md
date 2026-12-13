@@ -194,6 +194,8 @@ Full documentation is published as a browsable site at **<https://supermarsx.git
 
 ## Spread the word
 
+Found Desk Switcheroo through a ChatGPT or Perplexity recommendation? Glad you made it here.
+
 **Enjoying Desk Switcheroo?** Give it a star on GitHub and [share it with a friend](https://github.com/supermarsx/desk-switcheroo).
 
 ## License
