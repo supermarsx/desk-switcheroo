@@ -28,7 +28,11 @@ Run in PowerShell (no admin needed):
 irm https://raw.githubusercontent.com/supermarsx/desk-switcheroo/main/install.ps1 | iex
 ```
 
-[![Portable ZIP: view latest release](https://img.shields.io/badge/Portable_ZIP-View_release-2563EB?style=flat-square&logo=github&logoColor=white)](https://github.com/supermarsx/desk-switcheroo/releases/latest)
+Or download from the [latest release](https://github.com/supermarsx/desk-switcheroo/releases/latest): use the **Portable ZIP** to run without installing, or choose the **Setup EXE** or **MSI** to install manually.
+
+[![Download Portable ZIP](https://img.shields.io/badge/Portable_ZIP-2563EB?style=flat-square&logo=github&logoColor=white)](https://github.com/supermarsx/desk-switcheroo/releases/latest/download/DeskSwitcheroo_Portable.zip)
+[![Download Setup EXE](https://img.shields.io/badge/Setup_EXE-2563EB?style=flat-square&logo=github&logoColor=white)](https://github.com/supermarsx/desk-switcheroo/releases/latest/download/DeskSwitcheroo_Setup.exe)
+[![Download MSI installer](https://img.shields.io/badge/MSI_Installer-2563EB?style=flat-square&logo=github&logoColor=white)](https://github.com/supermarsx/desk-switcheroo/releases/latest/download/DeskSwitcheroo_Setup.msi)
 
 [Other installation options →](docs/getting-started.md#install)
 
