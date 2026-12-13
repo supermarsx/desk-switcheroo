@@ -188,6 +188,10 @@ Full documentation is published as a browsable site at **<https://supermarsx.git
 - **Reference** — [Compatibility](docs/reference/compatibility.md), [Stability & Mitigations](docs/reference/stability.md), [Known Limitations](docs/reference/limitations.md), [Architecture & Patterns](docs/reference/architecture.md), [Building from Source](docs/reference/building.md), [Deployment & Lifecycle](docs/reference/lifecycle.md), [Licensing](docs/reference/licensing.md)
 - [Comparison with Other Tools](docs/comparison.md) — researched, source-cited, with per-use-case recommendations
 
+## Project policies
+
+[Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Report a security issue](SECURITY.md)
+
 ## Spread the word
 
 **Enjoying Desk Switcheroo?** Give it a star on GitHub and [share it with a friend](https://github.com/supermarsx/desk-switcheroo).
