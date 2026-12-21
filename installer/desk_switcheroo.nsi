@@ -135,33 +135,48 @@ SectionEnd
 ; Uninstaller Section
 ; ============================================================
 Section "Uninstall"
-    ; Kill running instance
-    ExecWait 'taskkill /F /IM DeskSwitcheroo.exe' $0
+    ; Refuse to touch a relocated uninstaller or another installation.
+    ReadRegStr $0 HKLM "Software\DeskSwitcheroo" "InstallDir"
+    StrCmp $0 "" un_owned_error
+    StrCmp $0 "$INSTDIR" 0 un_owned_error
 
-    ; Remove files
+    ; Close this copy normally first. Never kill portable or other copies by name.
+    ClearErrors
     Delete "$INSTDIR\DeskSwitcheroo.exe"
+    IfErrors un_files_error
     Delete "$INSTDIR\VirtualDesktopAccessor.dll"
+    IfErrors un_files_error
     Delete "$INSTDIR\VERSION"
-    Delete "$INSTDIR\Uninstall.exe"
+    IfErrors un_files_error
 
-    ; Remove fonts directory
-    RMDir /r "$INSTDIR\fonts"
-
-    ; Remove install directory (only if empty or ours)
-    RMDir /r "$INSTDIR"
-
-    ; Remove Start Menu shortcuts
+    ; Leave fonts and any user-created files alone; remove only empty folders.
     Delete "$SMPROGRAMS\Desk Switcheroo\Desk Switcheroo.lnk"
     Delete "$SMPROGRAMS\Desk Switcheroo\Uninstall.lnk"
     RMDir "$SMPROGRAMS\Desk Switcheroo"
-
-    ; Remove Desktop shortcut
     Delete "$DESKTOP\Desk Switcheroo.lnk"
 
-    ; Remove autostart registry entry
-    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "DeskSwitcheroo"
+    ; The portable edition uses the same Run value. Remove only our own target.
+    ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "DeskSwitcheroo"
+    StrCmp $0 "$INSTDIR\DeskSwitcheroo.exe" un_remove_startup
+    StrCmp $0 '$\"$INSTDIR\DeskSwitcheroo.exe$\"' un_remove_startup un_finish
 
-    ; Remove application registry keys
-    DeleteRegKey HKLM "Software\DeskSwitcheroo"
+un_remove_startup:
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "DeskSwitcheroo"
+un_finish:
+    DeleteRegValue HKLM "Software\DeskSwitcheroo" "InstallDir"
+    DeleteRegKey /ifempty HKLM "Software\DeskSwitcheroo"
     DeleteRegKey ${PRODUCT_UNINST_ROOT_KEY} "${PRODUCT_UNINST_KEY}"
+    Delete "$INSTDIR\Uninstall.exe"
+    RMDir "$INSTDIR\fonts"
+    RMDir "$INSTDIR"
+    Return
+
+un_owned_error:
+    SetErrorLevel 1
+    MessageBox MB_OK|MB_ICONSTOP "This uninstaller does not match the registered Desk Switcheroo installation. No files were removed." /SD IDOK
+    Abort
+un_files_error:
+    SetErrorLevel 1
+    MessageBox MB_OK|MB_ICONSTOP "A program file could not be removed. Close Desk Switcheroo normally and try again." /SD IDOK
+    Abort
 SectionEnd
