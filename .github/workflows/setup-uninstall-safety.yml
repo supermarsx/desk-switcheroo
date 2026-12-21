@@ -50,8 +50,21 @@ jobs:
             if ($setup.ExitCode -ne 0 -or !(Test-Path (Join-Path $dest 'DeskSwitcheroo.exe'))) { throw 'Setup failed' }
             New-Item -Path $runKey -Force | Out-Null
             Set-ItemProperty $runKey -Name DeskSwitcheroo -Value $portable
+            $shell = New-Object -ComObject WScript.Shell
+            $menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'Desk Switcheroo'
+            $owned = Join-Path $menu 'Uninstall.lnk'
+            $redirected = Join-Path $menu 'Desk Switcheroo.lnk'
+            foreach ($link in @($owned,$redirected)) {
+              if (!(Test-Path -LiteralPath $link)) { throw "Missing installed shortcut: $link" }
+            }
+            $s = $shell.CreateShortcut($redirected)
+            $s.TargetPath = $env:ComSpec
+            $s.Save()
+            $linkHash = (Get-FileHash -LiteralPath $redirected).Hash
             $uninstall = Start-Process -FilePath (Join-Path $dest 'Uninstall.exe') -ArgumentList '/S' -Wait -PassThru
             if ($uninstall.ExitCode -ne 0) { throw "Uninstall failed: $($uninstall.ExitCode)" }
+            if (Test-Path -LiteralPath $owned) { throw 'Owned shortcut was not removed' }
+            if ((Get-FileHash -LiteralPath $redirected -ErrorAction Stop).Hash -ne $linkHash) { throw 'Redirected shortcut changed' }
             foreach ($path in $sentinels) {
               if ([IO.File]::ReadAllText($path) -cne 'keep me') { throw "User file was changed: $path" }
             }
