@@ -150,10 +150,18 @@ Section "Uninstall"
     IfErrors un_files_error
 
     ; Leave fonts and any user-created files alone; remove only empty folders.
-    Delete "$SMPROGRAMS\Desk Switcheroo\Desk Switcheroo.lnk"
-    Delete "$SMPROGRAMS\Desk Switcheroo\Uninstall.lnk"
+    ; Resolve shell links before deleting; a user may have redirected any of them.
+    ; Paths are passed via environment, never interpolated into PowerShell code.
+    System::Call 'kernel32::SetEnvironmentVariableW(w "DESK_UN_INSTALL", w "$INSTDIR") i.r0'
+    StrCmp $0 0 un_skip_links
+    System::Call 'kernel32::SetEnvironmentVariableW(w "DESK_UN_MENU", w "$SMPROGRAMS\Desk Switcheroo") i.r0'
+    StrCmp $0 0 un_skip_links
+    System::Call 'kernel32::SetEnvironmentVariableW(w "DESK_UN_DESKTOP", w "$DESKTOP") i.r0'
+    StrCmp $0 0 un_skip_links
+    nsExec::ExecToLog `"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -NonInteractive -Command "$$ErrorActionPreference='Stop'; $$w=New-Object -ComObject WScript.Shell; function Remove-OwnLink($$p,$$exe) { if ([IO.File]::Exists($$p)) { $$s=$$w.CreateShortcut($$p); if (($$s.TargetPath -ieq [IO.Path]::Combine($$env:DESK_UN_INSTALL,$$exe)) -and [string]::IsNullOrEmpty($$s.Arguments)) { [IO.File]::Delete($$p) } } }; Remove-OwnLink ([IO.Path]::Combine($$env:DESK_UN_MENU,'Desk Switcheroo.lnk')) 'DeskSwitcheroo.exe'; Remove-OwnLink ([IO.Path]::Combine($$env:DESK_UN_MENU,'Uninstall.lnk')) 'Uninstall.exe'; Remove-OwnLink ([IO.Path]::Combine($$env:DESK_UN_DESKTOP,'Desk Switcheroo.lnk')) 'DeskSwitcheroo.exe'"`
+    Pop $0
     RMDir "$SMPROGRAMS\Desk Switcheroo"
-    Delete "$DESKTOP\Desk Switcheroo.lnk"
+un_skip_links:
 
     ; The portable edition uses the same Run value. Remove only our own target.
     ReadRegStr $0 HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "DeskSwitcheroo"
