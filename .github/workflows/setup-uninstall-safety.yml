@@ -1,0 +1,64 @@
+name: Setup EXE uninstall safety
+on:
+  push:
+    branches: ['main', 'fix/setup-uninstall-ownership']
+    paths: ['installer/desk_switcheroo.nsi', '.github/workflows/setup-uninstall-safety.yml']
+  pull_request:
+    paths: ['installer/desk_switcheroo.nsi', '.github/workflows/setup-uninstall-safety.yml']
+permissions:
+  contents: read
+jobs:
+  shared-directory:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Compile the real NSIS script with disposable payloads
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build/fonts | Out-Null
+          foreach ($file in 'DeskSwitcheroo.exe', 'VirtualDesktopAccessor.dll', 'VERSION') {
+            Set-Content -LiteralPath "build/$file" -Value 'test payload'
+          }
+          Set-Content -LiteralPath build/fonts/fixture-font.txt -Value 'test font payload'
+          $nsis = Join-Path ${env:ProgramFiles(x86)} 'NSIS/makensis.exe'
+          if (!(Test-Path -LiteralPath $nsis)) {
+            choco install nsis --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'NSIS installation failed' }
+          }
+          Push-Location installer
+          try {
+            & $nsis desk_switcheroo.nsi
+            if ($LASTEXITCODE -ne 0) { throw 'NSIS compile failed' }
+          } finally {
+            Pop-Location
+          }
+      - name: Uninstall from a shared folder and preserve another startup target
+        shell: pwsh
+        run: |
+          $dest = Join-Path $env:RUNNER_TEMP 'desk uninstall fixture'
+          $fonts = Join-Path $dest 'fonts'
+          New-Item -ItemType Directory -Force $fonts | Out-Null
+          $sentinels = @((Join-Path $dest 'unrelated.txt'), (Join-Path $fonts 'unrelated.txt'))
+          foreach ($path in $sentinels) { [IO.File]::WriteAllText($path, 'keep me') }
+          $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+          if (Get-ItemProperty $runKey -Name DeskSwitcheroo -ErrorAction SilentlyContinue) {
+            throw 'Unexpected existing Desk Switcheroo startup entry'
+          }
+          $portable = Join-Path $env:RUNNER_TEMP 'other copy\DeskSwitcheroo.exe'
+          try {
+            $setup = Start-Process -FilePath (Resolve-Path build/DeskSwitcheroo_Setup.exe) -ArgumentList "/S /D=$dest" -Wait -PassThru
+            if ($setup.ExitCode -ne 0 -or !(Test-Path (Join-Path $dest 'DeskSwitcheroo.exe'))) { throw 'Setup failed' }
+            New-Item -Path $runKey -Force | Out-Null
+            Set-ItemProperty $runKey -Name DeskSwitcheroo -Value $portable
+            $uninstall = Start-Process -FilePath (Join-Path $dest 'Uninstall.exe') -ArgumentList '/S' -Wait -PassThru
+            if ($uninstall.ExitCode -ne 0) { throw "Uninstall failed: $($uninstall.ExitCode)" }
+            foreach ($path in $sentinels) {
+              if ([IO.File]::ReadAllText($path) -cne 'keep me') { throw "User file was changed: $path" }
+            }
+            foreach ($file in 'DeskSwitcheroo.exe', 'VirtualDesktopAccessor.dll', 'VERSION') {
+              if (Test-Path -LiteralPath (Join-Path $dest $file)) { throw "Owned file was not removed: $file" }
+            }
+            if ((Get-ItemPropertyValue $runKey -Name DeskSwitcheroo) -cne $portable) { throw 'Portable startup target was changed' }
+          } finally {
+            Remove-ItemProperty $runKey -Name DeskSwitcheroo -ErrorAction SilentlyContinue
+          }
