@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.singleton.1.6.0.schema.json
 PackageIdentifier: Mariana.DeskSwitcheroo
-PackageVersion: 26.0.27
+PackageVersion: 26.0.28
 PackageLocale: en-US
 Publisher: "supermarsx"
 PublisherUrl: https://github.com/supermarsx/desk-switcheroo
@@ -13,7 +13,7 @@ InstallerType: msi
 Scope: user
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/supermarsx/desk-switcheroo/releases/download/v26.27/DeskSwitcheroo_Setup.msi
-    InstallerSha256: 88EC4AABD374C7FC9F1DF45E085532A3A184A825FD843699A37CA196D2EB64FB
+    InstallerUrl: https://github.com/supermarsx/desk-switcheroo/releases/download/v26.28/DeskSwitcheroo_Setup.msi
+    InstallerSha256: 14C56619D9113A0E40E0F3B9958E6D855A72619A17394C66EAE13307C0596D5E
 ManifestType: singleton
 ManifestVersion: 1.6.0

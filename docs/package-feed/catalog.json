@@ -8,18 +8,18 @@
         {
           "architecture": "x64",
           "scope": "user",
-          "sha256": "88ec4aabd374c7fc9f1df45e085532a3a184a825fd843699a37ca196d2eb64fb",
+          "sha256": "14c56619d9113a0e40e0f3b9958e6d855a72619a17394c66eae13307c0596d5e",
           "type": "msi",
-          "url": "https://github.com/supermarsx/desk-switcheroo/releases/download/v26.27/DeskSwitcheroo_Setup.msi"
+          "url": "https://github.com/supermarsx/desk-switcheroo/releases/download/v26.28/DeskSwitcheroo_Setup.msi"
         }
       ],
       "license": "MIT",
       "licenseUrl": "https://github.com/supermarsx/desk-switcheroo/blob/main/license.md",
       "name": "Desk Switcheroo",
       "publisher": "supermarsx",
-      "releaseUrl": "https://github.com/supermarsx/desk-switcheroo/releases/tag/v26.27",
-      "version": "26.0.27"
+      "releaseUrl": "https://github.com/supermarsx/desk-switcheroo/releases/tag/v26.28",
+      "version": "26.0.28"
     }
   ],
-  "published": "2026-12-11T14:06:23Z"
+  "published": "2026-12-23T14:11:51Z"
 }

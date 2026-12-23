@@ -17,7 +17,7 @@ reference it links to.
 Desk Switcheroo ships as four release assets, produced by the CI `release`
 job on every push to `main` (see `.github/workflows/ci.yml`):
 `DeskSwitcheroo_Portable.zip`, `DeskSwitcheroo_Setup.exe`, `DeskSwitcheroo_Setup.msi`,
-and `DeskSwitcheroo_Source.zip`. Package-manager manifests still use the EXE or portable ZIP.
+and `DeskSwitcheroo_Source.zip`. Scoop uses the portable ZIP; the project Chocolatey source and WinGet local manifest use the per-user MSI.
 
 ### Portable ZIP (recommended)
 
@@ -75,9 +75,8 @@ msiexec /x "DeskSwitcheroo_Setup.msi" /qn /norestart
 ```
 
 For upgrades, install the new MSI. Don't extract the portable ZIP over an MSI install.
-The EXE installer uses a different directory and is not upgraded by the MSI.
-Back up your settings before switching channels, especially before uninstalling the
-EXE, which removes its entire install directory. If you already have a script-managed
+The EXE installer uses a different directory and is not upgraded or removed by the MSI.
+Back up your settings before switching channels. Do not run a pre-v26.28 Setup EXE uninstaller from a shared folder; see [Uninstall](#uninstall). If you already have a script-managed
 install in `%LOCALAPPDATA%\DeskSwitcheroo`, move it aside before switching to MSI.
 
 ### Chocolatey / Scoop / WinGet
@@ -110,7 +109,7 @@ binary; see [Building from Source](building.md) for prerequisites.
 | Channel | Elevation | Auto-update path | Leaves behind on uninstall |
 |---|---|---|---|
 | Portable ZIP | None | In-app update check downloads a new portable ZIP | Nothing, if you never enabled autostart; otherwise the `Run` registry value stays (see below) |
-| NSIS installer | Admin (install & uninstall) | Run a newer EXE setup | Only files/logs you redirected outside `$INSTDIR`; see [Uninstall](#uninstall) |
+| NSIS installer | Admin (install & uninstall) | Download the latest EXE; see the legacy warning below | v26.28 and newer retain settings, logs, fonts, and other unrecognized files |
 | MSI installer | None; current user | Install the newer MSI | User-created settings, labels, state, and logs |
 | Project Chocolatey source | None for the MSI; current user | `choco upgrade` with the project source | Same as MSI |
 | Scoop | None | `scoop update` | Scoop manages the folder |
@@ -161,8 +160,7 @@ you switch desktops, rename them, and so on. See
 When update checking is enabled, the app checks for a newer release in the
 background (see [Stability & Mitigations](stability.md) for how a failed check is
 handled). Use the same distribution channel to update: a new portable ZIP, EXE
-setup, or MSI. For package-manager installs use `choco upgrade`, `winget upgrade`,
-or `scoop update`. The app's download button retrieves the portable ZIP; for an
+setup, or MSI. For project package-manager installs, use `choco upgrade` with the project source, install the refreshed WinGet local manifest, or run `scoop update`. The app's download button retrieves the portable ZIP; for an
 MSI-installed copy get the new MSI from Releases instead.
 
 ### Back up and migrate your config
@@ -187,45 +185,34 @@ The MSI removes its files and shortcut, but retains user-created settings and
 other data. If you enabled “Start with Windows” from within the app, disable it
 before uninstalling.
 
-**Installer (or Chocolatey/WinGet, which wrap it).** The NSIS uninstall section
-(`installer/desk_switcheroo.nsi`) does the following, in order:
+**Setup EXE v26.28 and newer.** Quit Desk Switcheroo normally before uninstalling.
+The uninstaller checks that its folder is the one registered by Setup, removes
+the named program files and its registration, and removes matching shortcuts
+and autostart entries only when they point to this installation. It does not
+force-close another copy, recursively remove the install folder, or delete
+settings, labels, state, logs, fonts, or unrelated files. Nonempty folders
+remain.
 
-1. Terminates a running `DeskSwitcheroo.exe` (`taskkill /F`).
-2. Deletes `DeskSwitcheroo.exe`, `VirtualDesktopAccessor.dll`, and
-   `Uninstall.exe`.
-3. Removes the `fonts` subfolder.
-4. **Recursively removes the entire install directory** (`RMDir /r "$INSTDIR"`).
-   This also deletes any config, state, label, log, and crash files the app
-   wrote into its install folder.
-5. Removes the Start Menu and desktop shortcuts.
-6. Deletes the `HKCU\...\Run` `DeskSwitcheroo` autostart value.
-7. Deletes `HKLM\Software\DeskSwitcheroo` and the uninstall registry key.
+**Setup EXE before v26.28.** Its installed uninstaller can recursively delete
+the entire install directory. Do not run it if the folder contains files you
+want to keep or is shared with another app. Back up your settings separately.
+Installing the MSI does not upgrade the old EXE copy or replace its uninstaller.
+The [latest Setup EXE](https://github.com/supermarsx/desk-switcheroo/releases/latest)
+has the fix for new installs.
 
-Because step 4 wipes the whole install directory, an installer uninstall is
-close to complete. The one thing it can miss is a **log file you redirected
-outside the install directory**: the `log_folder` setting can expand
-`%APPDATA%`, `%TEMP%`, or `%SCRIPTDIR%` (see `includes/Config.au3` and
-[Logging & Diagnostics](../guides/logging.md)). If you pointed `log_folder` at
-`%APPDATA%` or `%TEMP%`, those logs survive the uninstall — delete them by hand.
+**Project Chocolatey and WinGet local manifest.** These use the per-user x64
+MSI; follow the MSI instructions above, not the Setup EXE instructions.
 
-**Portable.** There is no uninstaller. Delete the folder to remove the program
-and all of its config/state/log/crash files. One manual step remains **if you
+**Portable.** There is no uninstaller. If you extracted the ZIP into a dedicated
+folder, deleting it removes the program and its config/state/log/crash files.
+If you extracted it into a shared folder, remove only the app’s files. One manual step remains **if you
 enabled "Start with Windows"**: the app wrote an autostart value
 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` → `DeskSwitcheroo` (via
 `_Cfg_EnableStartup` in `includes/Config.au3`), and deleting the folder does not
 remove it. Turn off "Start with Windows" in Settings before deleting the folder,
 or delete that `Run` value manually afterward.
 
-**Full-cleanup checklist (either channel):**
-
-- Install directory / portable folder — removed automatically by the installer;
-  delete manually for portable.
-- `HKCU\...\Run` → `DeskSwitcheroo` — removed by the installer; **remove manually
-  for portable** if autostart was enabled.
-- `HKLM\Software\DeskSwitcheroo` and the `...\Uninstall\DeskSwitcheroo` key —
-  installer only; portable never creates them.
-- Redirected logs under `%APPDATA%` / `%TEMP%` — delete by hand if you set a
-  custom `log_folder`.
+**Optional cleanup.** After removing the app, review any remaining files and delete only your Desk Switcheroo settings, logs, or other app data that you no longer want. Never delete an entire shared folder to clean up one app.
 
 ## App runtime lifecycle
 

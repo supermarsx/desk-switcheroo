@@ -8,10 +8,10 @@
       "count": 1,
       "items": [
         {
-          "@id": "https://supermarsx.github.io/desk-switcheroo/package-feed/chocolatey/registration/mariana.deskswitcheroo/26.0.27.json",
+          "@id": "https://supermarsx.github.io/desk-switcheroo/package-feed/chocolatey/registration/mariana.deskswitcheroo/26.0.28.json",
           "@type": "Package",
           "catalogEntry": {
-            "@id": "https://supermarsx.github.io/desk-switcheroo/package-feed/chocolatey/catalog/mariana.deskswitcheroo/26.0.27.json",
+            "@id": "https://supermarsx.github.io/desk-switcheroo/package-feed/chocolatey/catalog/mariana.deskswitcheroo/26.0.28.json",
             "@type": [
               "PackageDetails",
               "catalog:Permalink"
@@ -22,23 +22,23 @@
             "id": "mariana.deskswitcheroo",
             "licenseUrl": "https://github.com/supermarsx/desk-switcheroo/blob/main/license.md",
             "listed": true,
-            "packageContent": "https://supermarsx.github.io/desk-switcheroo/package-feed/chocolatey/flat/mariana.deskswitcheroo/26.0.27/mariana.deskswitcheroo.26.0.27.nupkg",
+            "packageContent": "https://supermarsx.github.io/desk-switcheroo/package-feed/chocolatey/flat/mariana.deskswitcheroo/26.0.28/mariana.deskswitcheroo.26.0.28.nupkg",
             "projectUrl": "https://github.com/supermarsx/desk-switcheroo",
-            "published": "2026-12-11T14:06:23Z",
+            "published": "2026-12-23T14:11:51Z",
             "requireLicenseAcceptance": false,
             "summary": "A lightweight Windows virtual desktop switcher widget.",
             "tags": [],
             "title": "Desk Switcheroo",
-            "version": "26.0.27"
+            "version": "26.0.28"
           },
           "listed": true,
-          "packageContent": "https://supermarsx.github.io/desk-switcheroo/package-feed/chocolatey/flat/mariana.deskswitcheroo/26.0.27/mariana.deskswitcheroo.26.0.27.nupkg",
-          "published": "2026-12-11T14:06:23Z",
+          "packageContent": "https://supermarsx.github.io/desk-switcheroo/package-feed/chocolatey/flat/mariana.deskswitcheroo/26.0.28/mariana.deskswitcheroo.26.0.28.nupkg",
+          "published": "2026-12-23T14:11:51Z",
           "registration": "https://supermarsx.github.io/desk-switcheroo/package-feed/chocolatey/registration/mariana.deskswitcheroo/index.json"
         }
       ],
-      "lower": "26.0.27",
-      "upper": "26.0.27"
+      "lower": "26.0.28",
+      "upper": "26.0.28"
     }
   ]
 }
