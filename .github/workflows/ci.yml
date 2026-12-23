@@ -117,6 +117,9 @@ jobs:
         run: choco install nsis -y --no-progress
       - name: Package EXE and portable ZIP
         run: ./scripts/package.ps1 -SkipBuild
+      - name: Smoke-test packaged Setup EXE uninstall safety
+        shell: pwsh
+        run: ./tests/test-setup-uninstall.ps1
       - name: Build MSI (WiX 5)
         env:
           DOTNET_ROLL_FORWARD: Major
