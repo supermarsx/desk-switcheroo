@@ -1,0 +1,20 @@
+name: Published Setup upgrade verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/published-setup-upgrade.yml
+      - tests/test-published-setup-upgrade.ps1
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  upgrade:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify the shipped v26.27 to v26.28 upgrade
+        shell: pwsh
+        run: ./tests/test-published-setup-upgrade.ps1
